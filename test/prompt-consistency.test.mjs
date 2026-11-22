@@ -148,25 +148,33 @@ test('the lecture standard keeps the visual and concrete rules', () => {
   }
 })
 
-// The lecture format grammar, one anchor per rule. A rule deleted from the
-// skill fails here, and the example lecture is checked against the same rules.
+// The lecture format grammar, one anchor per rule sentence. A rule deleted
+// from the skill fails here. The example's own shape is checked separately.
 const FORMAT_RULES = [
   ['the paragraph limit', /Keep a paragraph to three sentences or fewer and forty prose words or fewer/],
+  ['the inline math word count', /Count an inline math span as one word/],
   ['the apparatus order', /the four-part opener, the locating figure, numbered steps, the summary, the key-terms table, and the practice block/],
+  ['the apparatus and structure split', /The order fixes the apparatus, not the number of teaching sections/],
   ['the opener parts', /a line stating what the reader can do, a short paragraph on why the concept exists, a line naming the parts that carry it/],
   ['the prerequisite line', /a line naming the prerequisite by concept number without restating it/],
+  ['the skipped-prerequisite recap', /A skipped prerequisite still gets its one-line recap before the opener/],
   ['the locating figure', /Put the locating figure directly after the opener/],
-  ['the numbered steps', /one numbered H2 per step, named after the claim it settles/],
-  ['the exhibit numbers', /Number every figure and table in the teaching body in reading order/],
+  ['the numbered steps', /one numbered heading per step, named after the claim it settles/],
+  ['the heading depth', /A saved lecture starts at H1, so its steps are H2/],
+  ['the exhibit numbers', /Number every figure and table in reading order/],
+  ['the exhibit reference', /refer to it by that number in the prose/],
+  ['the summary list', /summary list, one claim per line/],
   ['the single blockquote', /A lecture carries one blockquote, not one per step/],
   ['the italic provenance line', /one italic line directly under the block it qualifies/],
   ['the footnote ban', /Never use a footnote/],
   ['the key-terms table', /Put a key-terms table after the summary/],
+  ['the key-term row', /one line that defines it in this lecture/],
   ['the practice block', /horizontal rule and an H2/],
   ['the practice labels', /begins with Recall, Apply, or Derive/],
   ['the table width', /Keep a table to five columns or fewer/],
   ['the numeric alignment', /Right-align a numeric column/],
-  ['the table lead-in', /lead a comparison table with one sentence that states what is compared/],
+  ['the table lead-in', /lead every table with one sentence that states what it shows/],
+  ['the cell contents', /no display math and no line break inside a cell/],
   ['the bold run-in', /bold run-in at the start of its paragraph/],
   ['the bold-line ban', /Never set a whole bold line as a heading/],
   ['the raw syntax ban', /Never write raw HTML, callout syntax, or Mermaid/],
@@ -185,7 +193,7 @@ test('the lecture format keeps every rule', () => {
 const EXAMPLE_LECTURE = 'docs/examples/lecture-12-next-token-rewrite.md'
 const EXAMPLE_DIR = fileURLToPath(new URL('../docs/examples/', import.meta.url))
 
-const HTML_TAG = /<\/?(?:div|span|br|p|img|a|b|i|em|strong|table|thead|tbody|tr|td|th|ul|ol|li|h[1-6]|details|summary|sup|sub|code|pre|blockquote)\b[^>]*>/i
+const HTML_TAG = /<\/?(?:div|span|br|p|img|a|b|i|em|strong|table|thead|tbody|tr|td|th|ul|ol|li|h[1-6]|details|summary|sup|sub|code|pre|blockquote|svg|figure|math|hr)\b[^>]*>/i
 
 // A block is a run of lines between blank lines. A fenced block stays one
 // block, so a paragraph is measured whole.

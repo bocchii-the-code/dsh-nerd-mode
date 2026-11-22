@@ -146,7 +146,7 @@ Complete teaching material prepared from an approved concept graph before a Conc
 _Avoid_: Lecture, taught lecture
 
 **Practice block**:
-A short set of exercises, each with a reasoned answer, at the end of a Lecture draft. It is ungraded, is never reused as a graded question, and never counts as evidence.
+A short set of exercises, each with a reasoned answer, at the end of a lecture or a Lecture draft. It is ungraded, is never reused as a graded question, and never counts as evidence.
 _Avoid_: exercise set, homework, quiz
 
 **Proofread** (逐篇校对):
@@ -164,6 +164,10 @@ _Avoid_: trash, backup
 **Lecture**:
 The teaching explanation for one Concept during a Concept cycle. It is not a Book, a Chapter, a Section, or a file. A saved Markdown copy records the explanation, and that copy carries the teaching date.
 _Avoid_: lesson, chapter, section, content dump
+
+**Lecture body**:
+The teaching part of a lecture: the numbered steps and the closing summary. The four-part opener and the locating figure sit before it. The key-terms table and the practice block sit after it.
+_Avoid_: body text, main content
 
 **Lecture library** (讲义库):
 The read-only list of saved lecture copies for one Course. It exists to find teaching material. It is not a Book, not a Tracker, and not evidence that a Concept was taught.

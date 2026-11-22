@@ -12,13 +12,13 @@ Three parts carry it: the corpus, the per-position penalty, and the average over
 - Steps 6 and 7 read the loss three ways and explain its reach across a sentence.
 - Steps 8 and 9 compare the recipe with masked prediction and name its limits.
 
-Prerequisite: concept 11, cross-entropy at one prefix. It supplies the loss this lecture averages over a corpus.
+Prerequisite: concept 11.
 
 ![Figure 1. Where this lecture sits: cross-entropy at one prefix supplies the per-position loss, this lecture averages it over the corpus, and perplexity exponentiates that average](diagrams/next-token-map.svg)
 
 Figure 1 places this lecture between the loss at one prefix and the perplexity that exponentiates the mean.
 
-## 1. The job: guess the next token, everywhere
+## 1. One move scores every position
 
 The model has one move. Given the tokens so far, assign a probability to every vocabulary token for the next position. Do that at every position in the corpus, then score each guess against the token that really appeared.
 
@@ -36,7 +36,7 @@ The deck analogy breaks in one place. Real flashcards are independent questions.
 
 Improving one answer changes millions of others.
 
-## 2. From one-step guesses to a probability for the whole sequence
+## 2. The step probabilities multiply into the whole-text probability
 
 The link from one token to a whole text is the hinge of the concept, so it gets the first formula. Table 1 lists the symbols the lecture runs on from here.
 
@@ -55,7 +55,7 @@ $$
 L(\theta; x) \;=\; p_\theta(x_{1:T}) \;=\; \prod_{t=1}^{T} p_\theta(x_t \mid x_{<t})
 $$
 
-In plain English: the probability of the text is the probability you gave the first word, times the probability you gave the second word given the first, and on to the end.
+In plain English: the probability of the text is the probability you gave the first word, times the probability you gave the second word given the first, and so on to the end.
 
 The chain rule of probability makes this factorization legitimate. It is also how the architecture is built.
 
@@ -157,7 +157,7 @@ The left side groups individual NLLs. The middle is the cross-entropy definition
 
 The current gap of $0.5272$ nats is exactly $\mathrm{KL}(q\,\|\,p)$. Training on the corpus mean NLL pushes each prefix's cross-entropy toward its data entropy.
 
-## 6. Averages, sums, and one exp away: reading the loss three ways
+## 6. The mean, the sum, and perplexity are one number in three units
 
 Three bookkeeping forms describe the same model fit. They differ in unit and in what they resemble.
 
@@ -179,7 +179,7 @@ Sum versus mean: the product of probabilities shrinks with text length. The mean
 
 *Source: Lec2, "Perplexity (PPL)".*
 
-## 7. Why one step trains long-range structure
+## 7. The one-step target rewards long-range dependence
 
 The target is one step away. The input is the entire prefix. Two cards show the difference:
 
@@ -198,7 +198,7 @@ Every card feeds the same $\theta$. "The keys to the cabinet are", "The dogs nea
 
 That is why one small model absorbs millions of questions.
 
-## 8. The same recipe, run forward or with a hole
+## 8. Masked prediction keeps the score and breaks the factorization
 
 Two families supply targets from raw text. Table 5 compares them before the quiz names either.
 
@@ -206,18 +206,18 @@ Two families supply targets from raw text. Table 5 compares them before the quiz
 |---|---|---|
 | What the model sees | only tokens before the target | the whole input, with a token blanked ($\tilde x$) |
 | Where the target comes from | the token that actually came next, at every position | the original value of the hidden token, e.g. $\ell_2 = -\log p_\theta(2 \mid \tilde x)$ |
-| What it enforces | a probability model of whole sequences (step 2) | a probability for each position given both sides |
+| What it enforces | a probability model of whole sequences (Section 2) | a probability for each position given both sides |
 | Downstream use | generate by sampling, one token per step | add a task classifier and fine-tune |
 
 **Optional: why it comes up.** Lecture 2 uses the contrast to place "next-token" among text-only objectives.
 
 The masked variant breaks the autoregressive factorization by design, because it predicts one position from both sides.
 
+So it is not a model of sequences in the Section 2 sense. Its per-position loss still uses the same $-\log$ scoring.
+
 *Source: BERT (Devlin et al. 2019).*
 
-So it is not a model of whole sequences as step 2 defines them. Its per-position loss still uses the same $-\log$ scoring.
-
-## 9. Where the objective's claims end
+## 9. A low training loss certifies only the training text
 
 After training reaches a low loss, you know one thing: on training text, the model gives per-token NLL averaging $f_S(\theta)$.
 
@@ -242,6 +242,8 @@ Second, the floor $\mathbb{H}(q)$ is an average property of the data distributio
 > Takeaway: next-token training maximizes whole-text likelihood one position at a time, and the corpus mean NLL it reports certifies only the text it trained on.
 
 ## Key terms
+
+Table 6 collects the terms this lecture defines, in its own words.
 
 | term | meaning |
 |---|---|
