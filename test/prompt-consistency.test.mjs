@@ -147,6 +147,38 @@ test('the lecture standard keeps the visual and concrete rules', () => {
   }
 })
 
+// The lecture format grammar, one anchor per rule. A rule deleted from the
+// skill fails here, and the example lecture is checked against the same rules.
+const FORMAT_RULES = [
+  ['the paragraph limit', /Keep a paragraph to three sentences or fewer and forty prose words or fewer/],
+  ['the apparatus order', /the four-part opener, the locating figure, numbered sections, the summary, the key-terms table, and the practice block/],
+  ['the opener parts', /a line stating what the reader can do, a short paragraph on why the concept exists, a line naming the parts that carry it/],
+  ['the prerequisite line', /a line naming the prerequisite by concept number/],
+  ['the locating figure', /Put the locating figure directly after the opener/],
+  ['the numbered sections', /one numbered H2 per move, named after the claim it settles/],
+  ['the exhibit numbers', /Number every exhibit as Figure N or Table N in reading order/],
+  ['the single blockquote', /A lecture carries one blockquote, not one per section/],
+  ['the italic provenance line', /one italic line directly under the block it qualifies/],
+  ['the footnote ban', /Never use a footnote/],
+  ['the key-terms table', /Put a key-terms table after the summary/],
+  ['the practice block', /horizontal rule and an H2/],
+  ['the practice labels', /begins with Recall, Apply, or Derive/],
+  ['the table width', /Keep a table to five columns or fewer/],
+  ['the numeric alignment', /Right-align a numeric column/],
+  ['the text fence', /as a `text` fence, not as a list/],
+  ['the bold run-in', /bold run-in at the start of its paragraph/],
+  ['the bold-line ban', /Never set a whole bold line as a heading/],
+  ['the raw syntax ban', /Never write raw HTML, callout syntax, or Mermaid/],
+  ['the lecture-link ban', /never link to another lecture file/],
+]
+
+test('the lecture format keeps every rule', () => {
+  const skill = read('skills/study/SKILL.md')
+  for (const [rule, pattern] of FORMAT_RULES) {
+    assert.match(skill, pattern, `skills/study/SKILL.md lost ${rule} (${pattern})`)
+  }
+})
+
 test('a new Course asks for its name and handles a name collision', () => {
   const skill = read('skills/study-plus/SKILL.md')
   assert.match(skill, /asks for its name once/i)

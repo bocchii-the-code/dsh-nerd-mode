@@ -26,7 +26,8 @@ The upper layer selects the path for multiple independent concepts. Follow that 
 - State bounds as verbal comparisons. Explain each formula once in plain words without symbols.
 - Use “you” for the reader’s actions and “we” for shared work. Avoid generic “one” and passive wording when the reader acts. Correct misleading terminology at first use.
 - Justify each meaningful derivation step before showing it. Put one meaningful move on each display line, and split long equality chains where the object changes. Mark approximations and assumptions.
-- Prefer verbs to abstract nouns. Open each paragraph with its claim, then support it. State each fact once. Number the moves when the concept takes more than one; the level may drop the numbers. Delete asides, restatements, and footnotes that only decorate. Ask no question without an immediate answer. A prediction prompt whose answer follows in the next sentence is allowed, because committing to a guess improves later recall. A rhetorical question that never receives an answer is banned. Keep lecture questions sparse and purposeful.
+- Prefer verbs to abstract nouns. Open each paragraph with its claim, then support it. State each fact once. Number the moves when the concept takes more than one; the level may drop the numbers. Delete asides, restatements, and footnotes that only decorate.
+- Keep a paragraph to three sentences or fewer and forty prose words or fewer. Count an inline math span as one word. Ask no question without an immediate answer. A prediction prompt whose answer follows in the next sentence is allowed, because committing to a guess improves later recall. A rhetorical question that never receives an answer is banned. Keep lecture questions sparse and purposeful.
 - Name headings for their content. Number them only when useful. Cross-reference a section by its name and number, never with “as we saw earlier”. Keep one term per concept and one symbol per quantity across the whole book.
 - For a task, produce the requested usable artifact and explain the important steps. Do not expand it into a project or return an avoidable partial result.
 
@@ -57,6 +58,19 @@ For a one-off request with no graph, derive the level from the brief the upper l
 ## Format the answer
 
 - For one concept, use an H1 named for the concept.
+- Build every concept lecture and every lecture draft in one order: the four-part opener, the locating figure, numbered sections, the summary, the key-terms table, and the practice block.
+- For a single-concept answer, open in four parts: a line stating what the reader can do, a short paragraph on why the concept exists, a line naming the parts that carry it followed by one bullet per section, and a line naming the prerequisite by concept number.
+- Put the locating figure directly after the opener. It places the concept among its neighbours: what it takes as given, and what builds on it.
+- Give a concept lecture with four or more moves one numbered H2 per move, named after the claim it settles.
+- Number every exhibit as Figure N or Table N in reading order, and refer to it by that number in the prose.
+- Close the teaching body with a summary list, one claim per line, and put the lecture's one blockquote takeaway line after the list. A lecture carries one blockquote, not one per section.
+- Put a source, a qualification, or a rounding caveat in one italic line directly under the block it qualifies. Never use a footnote: the book page prints it as source text.
+- Put a key-terms table after the summary. Give each term one row and one sentence that defines it in this lecture's own words.
+- Separate the practice block from the lecture with a horizontal rule and an H2. Give each item an H3 whose title begins with Recall, Apply, or Derive, and state that the block is ungraded.
+- Keep a table to five columns or fewer. Right-align a numeric column, lead the table with one sentence that states what is compared, and put no display math and no line break inside a cell.
+- Set two to five parallel literal lines as a `text` fence, not as a list.
+- Mark a derivation step with a bold run-in at the start of its paragraph. Never set a whole bold line as a heading.
+- Never write raw HTML, callout syntax, or Mermaid, and never link to another lecture file. The chat view prints the first three as source, and the book page leaves the link dead.
 - For a one-off multi-concept book, use ordinary Markdown, not a fenced block. Use an H1 for the book or topic, H2 headings for Chapters, and H3 headings for concept Sections. Name each Section after its concept. Follow the supplied book order when it exists.
 - When the answer has chapters, open each chapter with one figure that shows its concepts and how they connect. Place it in the first section of the chapter. That first section also opens with three short parts before the figure: why the chapter exists, what the reader can do at its end, and the order of its sections. Write the opener once, in the first section, and never repeat it in a later section. A single-chapter answer gets no chapter opener. A single-concept answer gets no chapter figure.
 - For a task, title the requested artifact or task. Explain the reason for non-obvious steps.
