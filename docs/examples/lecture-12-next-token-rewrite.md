@@ -6,15 +6,17 @@ The rest of the course builds on one number: the average penalty the model pays 
 
 Three parts carry it: the corpus, the per-position penalty, and the average over positions.
 
-- Sections 1 and 2 set up the job and the probability of a whole sequence.
-- Sections 3 and 4 state the corpus mean NLL and grade one corpus by hand.
-- Section 5 attaches the same number to cross-entropy at one prefix.
-- Sections 6 and 7 read the loss three ways and explain its reach across a sentence.
-- Sections 8 and 9 compare the recipe with masked prediction and name its limits.
+- Steps 1 and 2 set up the job and the probability of a whole sequence.
+- Steps 3 and 4 state the corpus mean NLL and grade one corpus by hand.
+- Step 5 attaches the same number to cross-entropy at one prefix.
+- Steps 6 and 7 read the loss three ways and explain its reach across a sentence.
+- Steps 8 and 9 compare the recipe with masked prediction and name its limits.
 
 Prerequisite: concept 11, cross-entropy at one prefix. It supplies the loss this lecture averages over a corpus.
 
 ![Figure 1. Where this lecture sits: cross-entropy at one prefix supplies the per-position loss, this lecture averages it over the corpus, and perplexity exponentiates that average](diagrams/next-token-map.svg)
+
+Figure 1 places this lecture between the loss at one prefix and the perplexity that exponentiates the mean.
 
 ## 1. The job: guess the next token, everywhere
 
@@ -95,14 +97,14 @@ In one sentence, no symbols: average the penalty of every next-token guess over 
 
 This is where the flashcard analogy pays. The sum over $(j,t)$ is exactly "every card gets graded, and the report is the average grade."
 
-## 4. One corpus graded by hand
+## 4. Four positions of one document average to 0.6578 nats per token
 
 At its current $\theta$, the model assigns these next-step probabilities to the four positions of document 1: $0.6, 0.3, 0.5, 0.8$. I computed the losses with the shell.
 
 Table 2 collects the four positions. Each loss is the negative log of its probability.
 
 | Position | Prefix | Target | $p_\theta$ | Loss $\ell_t = -\ln p_\theta$ |
-|---|---|---|---|---|
+|---:|---|---|---:|---:|
 | 1 | (empty) | The | 0.60 | 0.5108 |
 | 2 | "The" | cat | 0.30 | 1.2040 |
 | 3 | "The cat" | sat | 0.50 | 0.6931 |
@@ -129,7 +131,7 @@ Fix one prefix $C$, say "The". It appears in four observed training examples. Th
 Table 3 pools those four cards. The frequency $q(v)$ is each answer's count divided by four.
 
 | token | count | $q(v)$ | $p(v \mid C)$ | $-\ln p$ |
-|---|---|---|---|---|
+|---|---:|---:|---:|---:|
 | cat | 3 | 0.75 | 0.40 | 0.9163 |
 | mat | 1 | 0.25 | 0.20 | 1.6094 |
 
@@ -204,16 +206,16 @@ Two families supply targets from raw text. Table 5 compares them before the quiz
 |---|---|---|
 | What the model sees | only tokens before the target | the whole input, with a token blanked ($\tilde x$) |
 | Where the target comes from | the token that actually came next, at every position | the original value of the hidden token, e.g. $\ell_2 = -\log p_\theta(2 \mid \tilde x)$ |
-| What it enforces | a probability model of whole sequences (section 2) | a probability for each position given both sides |
+| What it enforces | a probability model of whole sequences (step 2) | a probability for each position given both sides |
 | Downstream use | generate by sampling, one token per step | add a task classifier and fine-tune |
 
 **Optional: why it comes up.** Lecture 2 uses the contrast to place "next-token" among text-only objectives.
 
 The masked variant breaks the autoregressive factorization by design, because it predicts one position from both sides.
 
-*Source: BERT; Devlin et al. 2019.*
+*Source: BERT (Devlin et al. 2019).*
 
-So it is not a model of sequences in the section 2 sense. Its per-position loss still uses the same $-\log$ scoring.
+So it is not a model of whole sequences as step 2 defines them. Its per-position loss still uses the same $-\log$ scoring.
 
 ## 9. Where the objective's claims end
 
@@ -255,13 +257,13 @@ Second, the floor $\mathbb{H}(q)$ is an average property of the data distributio
 
 This block is ungraded. No answer here is scored, and no item here appears in the session questions.
 
-### 1. Recall: one number from one probability
+### Recall: one number from one probability
 
 A prefix appears twice in the corpus, and the model gives the observed token probability 0.70 both times. What is the loss at that prefix?
 
 **Answer.** The loss is $-\ln 0.70 = 0.3567$ nats. With one distinct answer, its frequency is 1, so the pooling route gives a single term at full weight.
 
-### 2. Apply: a doubled probability
+### Apply: a doubled probability
 
 Position 2 of document 1 has probability 0.30 on "cat". Raise it to 0.60. Does that position's loss halve?
 
@@ -269,7 +271,7 @@ Position 2 of document 1 has probability 0.30 on "cat". Raise it to 0.60. Does t
 
 The drop is 0.6931, which is $\ln 2$, so a doubled probability removes a fixed amount rather than a fixed fraction.
 
-### 3. Derive: pooling is averaging
+### Derive: pooling is averaging
 
 Show that the pooled loss at prefix $C$ equals the average of its four per-token losses.
 

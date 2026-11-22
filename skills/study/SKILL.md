@@ -42,7 +42,7 @@ For `beginner`:
 - Split the lecture into 3 to 7 numbered steps when the concept takes more than one move.
 - Explain each term at first use, including terms that `standard` assumes, such as a prerequisite idea or a notation convention.
 - Add one worked example per step when an example helps.
-- Never add a prerequisite recap block. No level adds one.
+- Never add a prerequisite recap block. No level adds one. The opener's prerequisite line names the concept number only and never restates that concept.
 
 For `advanced`:
 
@@ -58,17 +58,16 @@ For a one-off request with no graph, derive the level from the brief the upper l
 ## Format the answer
 
 - For one concept, use an H1 named for the concept.
-- Build every concept lecture and every lecture draft in one order: the four-part opener, the locating figure, numbered sections, the summary, the key-terms table, and the practice block.
-- For a single-concept answer, open in four parts: a line stating what the reader can do, a short paragraph on why the concept exists, a line naming the parts that carry it followed by one bullet per section, and a line naming the prerequisite by concept number.
-- Put the locating figure directly after the opener. It places the concept among its neighbours: what it takes as given, and what builds on it.
-- Give a concept lecture with four or more moves one numbered H2 per move, named after the claim it settles.
-- Number every exhibit as Figure N or Table N in reading order, and refer to it by that number in the prose.
-- Close the teaching body with a summary list, one claim per line, and put the lecture's one blockquote takeaway line after the list. A lecture carries one blockquote, not one per section.
+- Build every concept lecture and every lecture draft in one order: the four-part opener, the locating figure, numbered steps, the summary, the key-terms table, and the practice block.
+- For a single-concept answer, open in four parts: a line stating what the reader can do, a short paragraph on why the concept exists, a line naming the parts that carry it and a short list giving the order of the steps, and a line naming the prerequisite by concept number without restating it.
+- Put the locating figure directly after the opener, including in a single-concept answer. It places the concept among its neighbours: what it takes as given, and what builds on it.
+- Give a concept lecture with four or more steps one numbered H2 per step, named after the claim it settles.
+- Number every figure and table in the teaching body in reading order, as Figure N or Table N, and refer to it by that number in the prose.
+- Close the teaching body with a summary list, one claim per line, and put the lecture's one blockquote takeaway line after the list. A lecture carries one blockquote, not one per step.
 - Put a source, a qualification, or a rounding caveat in one italic line directly under the block it qualifies. Never use a footnote: the book page prints it as source text.
 - Put a key-terms table after the summary. Give each term one row and one line that defines it in this lecture's own words.
-- Separate the practice block from the lecture with a horizontal rule and an H2. Give each item an H3 whose title carries Recall, Apply, or Derive, and state that the block is ungraded.
-- Keep a table to five columns or fewer. Right-align a numeric column, lead the table with one sentence that states what is compared, and put no display math and no line break inside a cell.
-- Set two to five parallel literal lines as a `text` fence, not as a list.
+- Separate the practice block from the lecture with a horizontal rule and an H2. Give each item an H3 whose title begins with Recall, Apply, or Derive.
+- Keep a table to five columns or fewer. Right-align a numeric column, lead a comparison table with one sentence that states what is compared, and put no display math and no line break inside a cell.
 - Mark a derivation step with a bold run-in at the start of its paragraph. Never set a whole bold line as a heading.
 - Never write raw HTML, callout syntax, or Mermaid, and never link to another lecture file. The chat view prints the first three as source, and the book page leaves the link dead.
 - For a one-off multi-concept book, use ordinary Markdown, not a fenced block. Use an H1 for the book or topic, H2 headings for Chapters, and H3 headings for concept Sections. Name each Section after its concept. Follow the supplied book order when it exists.

@@ -10,6 +10,7 @@
     .b1 { fill: #2563eb; fill-opacity: .08; stroke: #2563eb; }
     .b2 { fill: #b45309; fill-opacity: .08; stroke: #b45309; }
     .b3 { fill: #15803d; fill-opacity: .08; stroke: #15803d; }
+    .b4 { fill: #6d28d9; fill-opacity: .08; stroke: #6d28d9; }
     @media (prefers-color-scheme: dark) {
       .panel { fill: #17191d; stroke: #2c313a; }
       .title { fill: #f1f3f7; }
@@ -20,6 +21,7 @@
       .b1 { fill: #4c8dff; fill-opacity: .12; stroke: #4c8dff; }
       .b2 { fill: #d98324; fill-opacity: .12; stroke: #d98324; }
       .b3 { fill: #3fa86a; fill-opacity: .12; stroke: #3fa86a; }
+      .b4 { fill: #a78bfa; fill-opacity: .12; stroke: #a78bfa; }
       .head { fill: #5b6675; }
     }
   </style>

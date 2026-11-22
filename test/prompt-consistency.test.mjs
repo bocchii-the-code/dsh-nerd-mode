@@ -152,21 +152,21 @@ test('the lecture standard keeps the visual and concrete rules', () => {
 // skill fails here, and the example lecture is checked against the same rules.
 const FORMAT_RULES = [
   ['the paragraph limit', /Keep a paragraph to three sentences or fewer and forty prose words or fewer/],
-  ['the apparatus order', /the four-part opener, the locating figure, numbered sections, the summary, the key-terms table, and the practice block/],
+  ['the apparatus order', /the four-part opener, the locating figure, numbered steps, the summary, the key-terms table, and the practice block/],
   ['the opener parts', /a line stating what the reader can do, a short paragraph on why the concept exists, a line naming the parts that carry it/],
-  ['the prerequisite line', /a line naming the prerequisite by concept number/],
+  ['the prerequisite line', /a line naming the prerequisite by concept number without restating it/],
   ['the locating figure', /Put the locating figure directly after the opener/],
-  ['the numbered sections', /one numbered H2 per move, named after the claim it settles/],
-  ['the exhibit numbers', /Number every exhibit as Figure N or Table N in reading order/],
-  ['the single blockquote', /A lecture carries one blockquote, not one per section/],
+  ['the numbered steps', /one numbered H2 per step, named after the claim it settles/],
+  ['the exhibit numbers', /Number every figure and table in the teaching body in reading order/],
+  ['the single blockquote', /A lecture carries one blockquote, not one per step/],
   ['the italic provenance line', /one italic line directly under the block it qualifies/],
   ['the footnote ban', /Never use a footnote/],
   ['the key-terms table', /Put a key-terms table after the summary/],
   ['the practice block', /horizontal rule and an H2/],
-  ['the practice labels', /carries Recall, Apply, or Derive/],
+  ['the practice labels', /begins with Recall, Apply, or Derive/],
   ['the table width', /Keep a table to five columns or fewer/],
   ['the numeric alignment', /Right-align a numeric column/],
-  ['the text fence', /as a `text` fence, not as a list/],
+  ['the table lead-in', /lead a comparison table with one sentence that states what is compared/],
   ['the bold run-in', /bold run-in at the start of its paragraph/],
   ['the bold-line ban', /Never set a whole bold line as a heading/],
   ['the raw syntax ban', /Never write raw HTML, callout syntax, or Mermaid/],
@@ -232,23 +232,37 @@ function wordsIn(text) {
   return plainOf(text).split(/\s+/).filter(Boolean).length
 }
 
+// A run is consecutive lines that pass one test. A table or a blockquote is one
+// run even when a missing blank line glues it to the line above.
+function runsOf(lines, test) {
+  const runs = []
+  let current = []
+  for (const line of lines) {
+    if (test(line)) {
+      current.push(line)
+      continue
+    }
+    if (current.length) runs.push(current)
+    current = []
+  }
+  if (current.length) runs.push(current)
+  return runs
+}
+
 test('the example lecture follows the format', () => {
   const text = read(EXAMPLE_LECTURE)
+  const lines = text.replace(/\r\n/g, '\n').split('\n')
 
   assert.doesNotMatch(text, /\[\^[^\]]+\]/, 'the example lecture uses a footnote')
-  assert.equal(
-    text.split(/\r?\n/).filter((line) => /^>/.test(line)).length,
-    1,
-    'the example lecture carries more than one blockquote line',
-  )
+  assert.equal(runsOf(lines, (line) => /^>/.test(line)).length, 1, 'the example lecture carries more than one blockquote')
   assert.doesNotMatch(text, HTML_TAG, 'the example lecture uses raw HTML')
 
   for (const [, target] of text.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
     assert.ok(existsSync(resolve(EXAMPLE_DIR, target)), `the example lecture points at a missing ${target}`)
   }
 
-  for (const block of blocksOf(text).filter((item) => /^\|/.test(item[0]))) {
-    const columns = (block[0].match(/\|/g) ?? []).length - 1
+  for (const run of runsOf(lines, (line) => /^\|/.test(line))) {
+    const columns = (run[0].match(/\|/g) ?? []).length - 1
     assert.ok(columns <= 5, `the example lecture has a table with ${columns} columns`)
   }
 
@@ -260,7 +274,7 @@ test('the example lecture follows the format', () => {
     assert.ok(words <= 40, `the example lecture has a paragraph of ${words} words: ${block[0].slice(0, 60)}`)
   }
 
-  for (const line of text.split(/\r?\n/)) {
+  for (const line of lines) {
     assert.doesNotMatch(line, /^\*\*[^*]+\*\*$/, `the example lecture sets a bold line as a heading: ${line}`)
   }
 })
