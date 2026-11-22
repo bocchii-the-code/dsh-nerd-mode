@@ -391,15 +391,15 @@ test('GET reads the official repository version from the tracked branch', async 
   })(fakeRequest(), response)
 
   assert.deepEqual(
-    calls.filter((url) => url.startsWith('https://raw.githubusercontent.com/')),
-    ['https://raw.githubusercontent.com/bocchii-the-code/dsh-nerd-mode/dev/package.json'],
+    calls.filter((url) => url.startsWith('https://github.com/')),
+    ['https://github.com/bocchii-the-code/dsh-nerd-mode/raw/dev/package.json'],
   )
   assert.deepEqual(JSON.parse(response.body), {
     installedVersion: PACKAGE_VERSION,
     source: 'github',
     latestVersion: '0.6.0',
     channel: 'github',
-    registry: 'https://raw.githubusercontent.com/',
+    registry: 'https://github.com/',
     error: null,
     github: {
       repo: 'bocchii-the-code/dsh-nerd-mode',
@@ -424,8 +424,8 @@ test('GET reads HEAD when the spec names no ref', async (t) => {
   })(fakeRequest(), response)
 
   assert.deepEqual(
-    calls.filter((url) => url.startsWith('https://raw.githubusercontent.com/')),
-    ['https://raw.githubusercontent.com/bocchii-the-code/dsh-nerd-mode/HEAD/package.json'],
+    calls.filter((url) => url.startsWith('https://github.com/')),
+    ['https://github.com/bocchii-the-code/dsh-nerd-mode/raw/HEAD/package.json'],
   )
 })
 
@@ -544,7 +544,7 @@ test('GET takes the higher version and names its channel', async (t) => {
   await handlerFor({
     profile: directory,
     fetchImpl: async (url) => (
-      url.startsWith('https://raw.githubusercontent.com/') ? githubResponse('0.7.0') : registryResponse('0.6.0')
+      url.startsWith('https://github.com/') ? githubResponse('0.7.0') : registryResponse('0.6.0')
     ),
   })(fakeRequest(), response)
 
@@ -561,7 +561,7 @@ test('GET keeps the npm channel when it is higher', async (t) => {
   await handlerFor({
     profile: directory,
     fetchImpl: async (url) => (
-      url.startsWith('https://raw.githubusercontent.com/') ? githubResponse('0.6.0') : registryResponse('0.7.0')
+      url.startsWith('https://github.com/') ? githubResponse('0.6.0') : registryResponse('0.7.0')
     ),
   })(fakeRequest(), response)
 
@@ -577,7 +577,7 @@ test('GET ignores a failing channel when the other answers', async (t) => {
   await handlerFor({
     profile: directory,
     fetchImpl: async (url) => {
-      if (url.startsWith('https://raw.githubusercontent.com/')) throw new Error('no github')
+      if (url.startsWith('https://github.com/')) throw new Error('no github')
       return registryResponse('0.6.0')
     },
   })(fakeRequest(), response)

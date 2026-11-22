@@ -19,6 +19,10 @@ Every npm release of `dsh-nerd-mode` gets an entry here. The format follows [Kee
 - A draft no longer draws the chapter figure. It emits a figure request, and the figure role draws every figure after the draft batch.
 - The draft contract moved to `skills/study/references/draft.md`, and `study/SKILL.md` points there.
 
+### Fixed
+
+- The GitHub update check reads `github.com/<repo>/raw/<ref>`. `HEAD` now follows the default branch, so the block no longer offers a version that `pnpm add` cannot install.
+
 ## [0.6.0] - 2026-11-20
 
 ### Added
