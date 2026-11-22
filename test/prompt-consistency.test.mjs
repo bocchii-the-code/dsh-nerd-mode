@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8')
@@ -162,7 +163,7 @@ const FORMAT_RULES = [
   ['the footnote ban', /Never use a footnote/],
   ['the key-terms table', /Put a key-terms table after the summary/],
   ['the practice block', /horizontal rule and an H2/],
-  ['the practice labels', /begins with Recall, Apply, or Derive/],
+  ['the practice labels', /carries Recall, Apply, or Derive/],
   ['the table width', /Keep a table to five columns or fewer/],
   ['the numeric alignment', /Right-align a numeric column/],
   ['the text fence', /as a `text` fence, not as a list/],
@@ -176,6 +177,91 @@ test('the lecture format keeps every rule', () => {
   const skill = read('skills/study/SKILL.md')
   for (const [rule, pattern] of FORMAT_RULES) {
     assert.match(skill, pattern, `skills/study/SKILL.md lost ${rule} (${pattern})`)
+  }
+})
+
+// The example lecture is the executable form of the format. These checks fail
+// when it drifts from a rule the skill states.
+const EXAMPLE_LECTURE = 'docs/examples/lecture-12-next-token-rewrite.md'
+const EXAMPLE_DIR = fileURLToPath(new URL('../docs/examples/', import.meta.url))
+
+const HTML_TAG = /<\/?(?:div|span|br|p|img|a|b|i|em|strong|table|thead|tbody|tr|td|th|ul|ol|li|h[1-6]|details|summary|sup|sub|code|pre|blockquote)\b[^>]*>/i
+
+// A block is a run of lines between blank lines. A fenced block stays one
+// block, so a paragraph is measured whole.
+function blocksOf(text) {
+  const blocks = []
+  let current = []
+  let fenced = false
+  for (const line of text.split(/\r?\n/)) {
+    if (/^```/.test(line)) {
+      fenced = !fenced
+      current.push(line)
+      continue
+    }
+    if (fenced) {
+      current.push(line)
+      continue
+    }
+    if (line.trim() === '') {
+      if (current.length) blocks.push(current)
+      current = []
+      continue
+    }
+    current.push(line)
+  }
+  if (current.length) blocks.push(current)
+  return blocks
+}
+
+// A block that opens with one of these markers is not a prose paragraph.
+const NOT_PROSE = /^(#{1,6}\s|\||>|```|---|\$\$|!\[|[-*]\s|\d+\.\s)/
+
+// Bold markers are removed before counting, so a run-in label counts as one
+// sentence and no paragraph hides a sentence behind bold. Inline math counts
+// as one word, so a worked calculation does not spend the word budget.
+function plainOf(text) {
+  return text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\$[^$]*\$/g, ' math ')
+}
+
+function sentencesIn(text) {
+  return plainOf(text).split(/(?<=[.!?])\s+/).map((part) => part.trim()).filter(Boolean)
+}
+
+function wordsIn(text) {
+  return plainOf(text).split(/\s+/).filter(Boolean).length
+}
+
+test('the example lecture follows the format', () => {
+  const text = read(EXAMPLE_LECTURE)
+
+  assert.doesNotMatch(text, /\[\^[^\]]+\]/, 'the example lecture uses a footnote')
+  assert.equal(
+    text.split(/\r?\n/).filter((line) => /^>/.test(line)).length,
+    1,
+    'the example lecture carries more than one blockquote line',
+  )
+  assert.doesNotMatch(text, HTML_TAG, 'the example lecture uses raw HTML')
+
+  for (const [, target] of text.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
+    assert.ok(existsSync(resolve(EXAMPLE_DIR, target)), `the example lecture points at a missing ${target}`)
+  }
+
+  for (const block of blocksOf(text).filter((item) => /^\|/.test(item[0]))) {
+    const columns = (block[0].match(/\|/g) ?? []).length - 1
+    assert.ok(columns <= 5, `the example lecture has a table with ${columns} columns`)
+  }
+
+  for (const block of blocksOf(text).filter((item) => !NOT_PROSE.test(item[0]))) {
+    const joined = block.join(' ').trim()
+    const sentences = sentencesIn(joined).length
+    const words = wordsIn(joined)
+    assert.ok(sentences <= 3, `the example lecture has a paragraph of ${sentences} sentences: ${block[0].slice(0, 60)}`)
+    assert.ok(words <= 40, `the example lecture has a paragraph of ${words} words: ${block[0].slice(0, 60)}`)
+  }
+
+  for (const line of text.split(/\r?\n/)) {
+    assert.doesNotMatch(line, /^\*\*[^*]+\*\*$/, `the example lecture sets a bold line as a heading: ${line}`)
   }
 })
 

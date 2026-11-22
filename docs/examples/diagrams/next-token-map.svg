@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-label="Three boxes left to right: cross-entropy at one prefix supplies the per-position loss, this lecture averages it over the corpus, and perplexity is the exponential of that average">
+  <style>
+    .panel { fill: #ffffff; stroke: #e2e8f0; }
+    .title { fill: #0f172a; }
+    .label { fill: #1e293b; }
+    .sub { fill: #475569; }
+    .note { fill: #64748b; }
+    .wire { stroke: #94a3b8; }
+    .head { fill: #94a3b8; }
+    .b1 { fill: #2563eb; fill-opacity: .08; stroke: #2563eb; }
+    .b2 { fill: #b45309; fill-opacity: .08; stroke: #b45309; }
+    .b3 { fill: #15803d; fill-opacity: .08; stroke: #15803d; }
+    @media (prefers-color-scheme: dark) {
+      .panel { fill: #17191d; stroke: #2c313a; }
+      .title { fill: #f1f3f7; }
+      .label { fill: #e6e9ef; }
+      .sub { fill: #a6afbd; }
+      .note { fill: #8a94a3; }
+      .wire { stroke: #5b6675; }
+      .b1 { fill: #4c8dff; fill-opacity: .12; stroke: #4c8dff; }
+      .b2 { fill: #d98324; fill-opacity: .12; stroke: #d98324; }
+      .b3 { fill: #3fa86a; fill-opacity: .12; stroke: #3fa86a; }
+      .head { fill: #5b6675; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+  <title>Where this lecture sits</title>
+  <rect class="panel" x="0.75" y="0.75" width="718.5" height="198.5" rx="12" stroke-width="1.5"/>
+  <text class="title" x="28" y="40" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="15" font-weight="600">Where this lecture sits</text>
+
+  <g font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13">
+    <rect class="b1" x="28" y="72" width="180" height="60" rx="8" stroke-width="1.5"/>
+    <text class="label" x="118" y="98" text-anchor="middle" font-weight="600">cross-entropy</text>
+    <text class="sub" x="118" y="117" text-anchor="middle">at one prefix</text>
+
+    <rect class="b2" x="270" y="72" width="180" height="60" rx="8" stroke-width="1.5"/>
+    <text class="label" x="360" y="98" text-anchor="middle" font-weight="600">this lecture</text>
+    <text class="sub" x="360" y="117" text-anchor="middle">mean over positions</text>
+
+    <rect class="b3" x="512" y="72" width="180" height="60" rx="8" stroke-width="1.5"/>
+    <text class="label" x="602" y="98" text-anchor="middle" font-weight="600">perplexity</text>
+    <text class="sub" x="602" y="117" text-anchor="middle">exp of the mean</text>
+  </g>
+
+  <g class="wire" stroke-width="1.5" fill="none">
+    <line x1="212" y1="102" x2="262" y2="102" marker-end="url(#arrow)"/>
+    <line x1="454" y1="102" x2="504" y2="102" marker-end="url(#arrow)"/>
+  </g>
+
+  <text class="note" x="360" y="166" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">Read left to right. This lecture owns the middle box and takes the first box as given.</text>
+</svg>

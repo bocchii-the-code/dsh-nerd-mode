@@ -65,8 +65,8 @@ For a one-off request with no graph, derive the level from the brief the upper l
 - Number every exhibit as Figure N or Table N in reading order, and refer to it by that number in the prose.
 - Close the teaching body with a summary list, one claim per line, and put the lecture's one blockquote takeaway line after the list. A lecture carries one blockquote, not one per section.
 - Put a source, a qualification, or a rounding caveat in one italic line directly under the block it qualifies. Never use a footnote: the book page prints it as source text.
-- Put a key-terms table after the summary. Give each term one row and one sentence that defines it in this lecture's own words.
-- Separate the practice block from the lecture with a horizontal rule and an H2. Give each item an H3 whose title begins with Recall, Apply, or Derive, and state that the block is ungraded.
+- Put a key-terms table after the summary. Give each term one row and one line that defines it in this lecture's own words.
+- Separate the practice block from the lecture with a horizontal rule and an H2. Give each item an H3 whose title carries Recall, Apply, or Derive, and state that the block is ungraded.
 - Keep a table to five columns or fewer. Right-align a numeric column, lead the table with one sentence that states what is compared, and put no display math and no line break inside a cell.
 - Set two to five parallel literal lines as a `text` fence, not as a list.
 - Mark a derivation step with a bold run-in at the start of its paragraph. Never set a whole bold line as a heading.
