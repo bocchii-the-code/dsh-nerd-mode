@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -296,6 +296,47 @@ test('a new Course asks for its name and handles a name collision', () => {
   assert.match(skill, /asks for its name once/i)
   assert.match(skill, /matches an existing Course/i)
   assert.match(skill, /continue that Course or use another name/i)
+})
+
+test('the path answer chooses the mode before either skill loads', () => {
+  const section = read('assets/section.md')
+  assert.match(section, /The path answer chooses the mode before either skill loads/)
+  assert.match(section, /loads `study` alone: it writes the lecture in chat/)
+  const study = read('skills/study/SKILL.md')
+  assert.match(study, /## The quick path/)
+  assert.match(study, /references\/agents\/lecture\.md/)
+  assert.match(study, /Dispatch no figure agent and no proofread agent/)
+})
+
+// The writing roles and the header live in `study`; a child reads a file beside its own SKILL.md.
+test('the writing roles and the header live in the study skill', () => {
+  assert.match(read('skills/study/references/agents/dispatch-header.md'), /Preparation role/)
+  assert.doesNotMatch(read('skills/study-plus/SKILL.md'), /Preparation role\.\*\*/)
+  assert.match(read('skills/study-plus/SKILL.md'), /references\/agents\/dispatch-header\.md/)
+  assert.match(read('skills/study/references/agents/lecture.md'), /^# Lecture$/m)
+  assert.match(read('skills/study/references/agents/lecture.md'), /## Frontmatter/, 'the role file also holds the contract')
+  assert.throws(() => read('skills/study/references/agents/lecture-contract.md'), 'the role and the contract are one file')
+  for (const name of ['lecture', 'figure', 'proofread']) {
+    const role = read(`skills/study/references/agents/${name}.md`)
+    assert.match(role, /^# /, `the ${name} role has a title`)
+    assert.doesNotMatch(role, /study-plus|\.\.\/study\//, `the ${name} role reads inside study only`)
+    for (const [, target] of role.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([^\s`)]+)/g)) {
+      assert.ok(existsSync(new URL(`../skills/study/${target}`, import.meta.url)), `the ${name} role points at an existing file: ${target}`)
+    }
+  }
+})
+
+test('the header and the contract have one copy', () => {
+  const files = []
+  const walk = (dir) => {
+    for (const entry of readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(`${dir}/${entry.name}`)
+      else if (entry.name.endsWith('.md')) files.push(`${dir}/${entry.name}`)
+    }
+  }
+  walk('skills')
+  assert.deepEqual(files.filter((path) => read(path).includes('**Preparation role.**')), ['skills/study/references/agents/dispatch-header.md'])
+  assert.deepEqual(files.filter((path) => path.endsWith('/lecture.md')), ['skills/study/references/agents/lecture.md'])
 })
 
 test('the path item lists only Courses that exist', () => {

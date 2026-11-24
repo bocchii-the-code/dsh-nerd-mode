@@ -108,11 +108,11 @@ A new graph and its chapter group list appear together in the existing approve, 
 
 A tracked lecture file holds one concept. It lives at `study/<slug>/lectures/<NN>-<slug>.md`, where `NN` is the concept number in learning order and `<slug>` is the concept slug. The body opens with an H1 named after the concept.
 
-One path holds two content states. A Lecture draft carries `status: draft` and the concept number, and no teaching date. A dated Lecture carries `date` and the concept number, and no `status`. A file with both a date and `status: draft`, or with an unknown `status` value, is malformed, and the builder refuses it.
+One path holds two content states. A lecture file carries the `concept` number and an optional `date`. A present date means the lecture is taught. A missing date means it is prepared and not yet taught. No `status` field exists, and no writer adds one. For one release the builder still accepts the legacy `status: draft` marker with no date and reads it as prepared material. It refuses that marker beside a teaching date, and it refuses any other `status` value.
 
-`study-plus` writes one draft per concept after graph approval and the skip choice, including skipped concepts. `/study` writes the content at the destinations it receives, and `study-plus` checks the result. Skipped and non-overlapping Chapters may go to subagents in parallel. A partial batch keeps the drafts it finished, reports the missing ones, and lets the learner continue.
+`study-plus` writes one prepared lecture per concept after graph approval and the skip choice, including skipped concepts. `/study` writes the content at the destinations it receives, and `study-plus` checks the result. Skipped and non-overlapping Chapters may go to subagents in parallel. A partial batch keeps the lectures it finished, reports the missing ones, and lets the learner continue.
 
-`study-plus` saves the full lecture before it displays any of it. If a platform limit forces chunks, it assesses only after every section has been shown. A missing draft for the selected concept is written before teaching starts.
+`study-plus` saves the full lecture before it displays any of it. If a platform limit forces chunks, it assesses only after every section has been shown. A missing prepared lecture for the selected concept is written before teaching starts.
 
 During a Concept cycle the draft is revised for the learner and the current material, then saved as the dated Lecture in the same file. On a retake, `study-plus` updates the same file. It reads the existing file first and checks for manual changes. When a safe merge is not possible, it asks before writing.
 

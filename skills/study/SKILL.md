@@ -1,13 +1,19 @@
 ---
 name: study
-description: "[v0.6.1] Teach one concept or help complete one task, using the supplied material as scope and defaulting to chat output."
+description: "[v0.7.0] Teach one concept or help complete one task, using the supplied material as scope and defaulting to chat output."
 argument-hint: "<concept or task>"
 ---
 # Study
 
-Teach one concept or help complete one task. This skill owns the standards for teaching and lecture writing, including lecture drafts. `study-plus` owns tracked sessions, tracker updates, the choice of lecture paths, and book assembly. Never load or call `study-plus` from this skill.
+Teach one concept or help complete one task. This skill owns the teaching standard, the lecture contract, the shared dispatch header, and the lecture, figure, and proofread roles. `study-plus` owns research, the graph, the consistency review, tracked sessions, tracker updates, the choice of lecture paths, and book assembly. Never load or call `study-plus` from this skill.
 
 The upper layer selects the path for multiple independent concepts. Follow that path and do not ask again.
+
+## The quick path
+
+A quick-path request is one complete answer with no Course record. Write the lecture in chat and save no file unless the learner names a path, then follow the lecture role and contract at `references/agents/lecture.md`.
+
+When the host has a subagent tool, dispatch one lecture agent from `references/agents/lecture.md`. Start the prompt with the header in `references/agents/dispatch-header.md`, give it the concept's rows, the brief, the supplied material, and one destination per concept the learner names. When the learner names no path, the prompt names no destination and asks for the finished lecture text in place of a file. Print that text in chat and save nothing. Dispatch no figure agent and no proofread agent. Draw any figure yourself, following this skill's figure rules. Without a subagent tool, write the lecture yourself.
 
 ## Teach accurately
 
@@ -53,12 +59,12 @@ For `advanced`:
 
 Accuracy rules outrank the level. No level removes a symbol definition, a justification for a derivation step, a stated assumption or approximation, or a bound. No level adds filler, repeated explanation, or a section the concept does not need. The level affects the lecture only.
 
-For a one-off request with no graph, derive the level from the brief the upper layer supplies and from the request and the supplied material. A brief from an upper layer is final: never ask again for a goal or a background it leaves out. A bare topic, or "I want to learn X", states no goal. When no brief arrives and neither the request nor the supplied material states a goal or a background, ask one combined question before teaching: what the learner wants to reach and whether they have met the topic before. State the derived level in one line, then teach. Write no file.
+For a one-off request with no graph, derive the level from the brief the upper layer supplies and from the request and the supplied material. A brief from an upper layer is final: never ask again for a goal or a background it leaves out. A bare topic, or "I want to learn X", states no goal. When no brief arrives and neither the request nor the supplied material states a goal or a background, ask one combined question before teaching: what the learner wants to reach and whether they have met the topic before. State the derived level in one line, then teach. Save no file unless the learner names a path.
 
 ## Format the answer
 
 - For one concept, use an H1 named for the concept.
-- Build every lecture and every lecture draft in one order: the four-part opener, the locating figure, numbered steps, the summary, the key-terms table, and the practice block. The order fixes the apparatus, not the number of teaching sections: that follows the concept.
+- Build every lecture in one order: the four-part opener, the locating figure, numbered steps, the summary, the key-terms table, and the practice block. The order fixes the apparatus, not the number of teaching sections: that follows the concept.
 - For a single-concept answer, open in four parts: a line stating what the reader can do, a short paragraph on why the concept exists, a line naming the parts that carry it and a short list giving the order of the steps, and a line naming the prerequisite by concept number without restating it.
 - Put the locating figure directly after the opener, including in a single-concept answer. It places the concept among its neighbours: what it takes as given, and what builds on it.
 - Give a lecture with four or more steps one numbered heading per step, named after the claim it settles. A saved lecture starts at H1, so its steps are H2. A renderer that nests the file under a Section shifts every level together.
@@ -77,9 +83,9 @@ For a one-off request with no graph, derive the level from the brief the upper l
 - Give the complete answer when it fits. If a platform limit forces continuation, state which chapters are covered and which remain, then wait.
 - Do not quiz, grade, score, or log. You may offer similar practice, but do not impose it: the practice block is ungraded, and no answer in it is required.
 
-## Write lecture drafts
+## Write lectures
 
-The draft contract has one copy: `references/draft.md`, beside this file. Read it before you write a draft. It carries the frontmatter, the content rules, the practice block, the chapter batch rules, the destinations, and the report. The writing standard above applies to every draft unchanged. A draft is prepared teaching material, not teaching.
+The lecture role and its contract have one copy: `references/agents/lecture.md`, beside this file. Read it before you write a lecture. It carries the frontmatter, the content rules, the practice block, the chapter batch rules, the destinations, and the report. The writing standard above applies to every lecture unchanged. A prepared lecture is not teaching.
 
 ## Files and figures
 
@@ -87,4 +93,4 @@ Default to chat output. If the learner asks to save a lecture or other artifact,
 
 When the upper layer scopes a Course, write a figure to `study/<course>/diagrams/<name>.svg`. When the guide runs alone, write `diagrams/<name>.svg` and create no folder under `study/`. Load `diagram` for its visual authoring rules, but use this study-specific path instead of its generic default. Sanitize `course` and `name` as single lowercase kebab-case path segments with no slashes or dot segments. If either is unclear, choose a safe fallback. Before writing, confirm the resolved parent stays inside the intended `diagrams/` root and the target is not `study/<course>/graph.md`, `state.md`, `log.md`, or `plan.md`. Compute plotted points rather than placing them by eye. Before replacing an SVG with the same name, copy the old file to `<name>.svg.bak`, replacing any older backup.
 
-Never read or write `study/<course>/graph.md`, `state.md`, `log.md`, or `plan.md`. Do not read or change tracker state. Study-plus owns the choice of lecture paths and the automatic lecture save during tracked sessions. Study may read or write ordinary artifacts, including lectures, drafts, and figures, at paths the user or the upper layer gives it.
+Never read or write `study/<course>/graph.md`, `state.md`, `log.md`, or `plan.md`. Do not read or change tracker state. Study-plus owns the choice of lecture paths and the automatic lecture save during tracked sessions. Study may read or write ordinary artifacts, including lectures and figures, at paths the user or the upper layer gives it.

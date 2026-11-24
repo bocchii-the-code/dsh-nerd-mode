@@ -1,6 +1,6 @@
 # Figure
 
-Draw one SVG for each figure request a draft batch returns. The request sets the content. The `diagram` skill sets the form.
+Draw one SVG for each figure request a lecture batch returns. The request sets the content. The `diagram` skill sets the form.
 
 ## Inputs
 

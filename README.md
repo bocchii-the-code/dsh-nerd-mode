@@ -129,7 +129,7 @@ The only files it writes are the ones you ask for: a lecture or artifact at the 
 
 A Course is organized as a Book of Chapters and Sections, with one concept per Section. A concept graph in prerequisite order groups the concepts into Chapters. The graph carries Chapter and Section columns, so one file records the reading order beside the prerequisite order.
 
-The Course has three tracker files at its root and one Markdown lecture per concept under `study/<course>/lectures/`. After you approve the graph, the guide prepares a complete draft for every concept, so a lesson starts without waiting. It builds an HTML book from the saved material.
+The Course has three tracker files at its root and one Markdown lecture per concept under `study/<course>/lectures/`. After you approve the graph, the guide prepares a complete lecture for every concept, so a lesson starts without waiting. It builds an HTML book from the saved material.
 
 Use it for a subject you will still be learning next month.
 
@@ -155,7 +155,7 @@ A Course is one folder under `study/`: one concept graph, one state file, one lo
   show the chapter list and the concept table together, then wait
   you approve, edit, or rebuild the graph
   you answer one calibration round: goal, background, and concepts to skip
-  write one complete draft per concept, skipped concepts included
+  write one complete lecture per concept, skipped concepts included
   teach each concept: recall (optional) → lecture → configured unseen questions → teach-back → dated record
 ```
 
@@ -177,7 +177,7 @@ Drafts count as preparation, not learning. Every lecture follows the `study` ski
 
 Later sessions read the tracker files first. You pick a Chapter or a Concept, and it names that Concept, its state, and the state of its prerequisites in one line. Nothing forces a prerequisite order. An open prerequisite never blocks a concept: the guide explains or recommends it, and the choice stays yours.
 
-The HTML book refreshes after each draft batch and each lesson, with one page per Section and a draft label where no lecture exists yet. Section numbers come from the graph, so a missing lecture leaves no gap. The previous copy stays as `book.html.bak`. The book page is not a command.
+The HTML book refreshes after each lecture batch and each lesson, with one page per Section and a draft label on a lecture that has no teaching date. Section numbers come from the graph, so a missing lecture leaves no gap. The previous copy stays as `book.html.bak`. The book page is not a command.
 
 ### What each one leaves behind
 

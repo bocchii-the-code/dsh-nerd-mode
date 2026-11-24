@@ -21,7 +21,13 @@ const lecture = (concept, title = `Concept ${concept}`) => ({
   text: `---\ndate: 2026-10-28\nconcept: ${concept}\n---\n\n# ${title}\n\nLecture body for ${title}.`,
 })
 
-const draft = (concept, title = `Concept ${concept}`) => ({
+// A prepared lecture has a concept and no date. The legacy marker gets its own fixture.
+const prepared = (concept, title = `Concept ${concept}`) => ({
+  name: `${String(concept).padStart(2, '0')}-${title.toLowerCase().replaceAll(' ', '-')}.md`,
+  text: `---\nconcept: ${concept}\n---\n\n# ${title}\n\nLecture body for ${title}.`,
+})
+
+const legacyDraft = (concept, title = `Concept ${concept}`) => ({
   name: `${String(concept).padStart(2, '0')}-${title.toLowerCase().replaceAll(' ', '-')}.md`,
   text: `---\nstatus: draft\nconcept: ${concept}\n---\n\n# ${title}\n\nLecture body for ${title}.`,
 })
@@ -359,7 +365,7 @@ test('CLI lets the page policy accept the injected book script', () => {
   }
 })
 
-test('parses draft and dated lecture status', () => {
+test('reads a taught lecture from its date and a prepared lecture from the missing date', () => {
   const graph = [
     '# Topic: Drafts',
     table(['#', 'Concept', 'Definition', 'Prerequisites'], [
@@ -367,12 +373,37 @@ test('parses draft and dated lecture status', () => {
       ['2', 'Rate', 'Change per unit', '1'],
     ]),
   ].join('\n')
-  const book = parseBookData(graph, [lecture(1, 'Ratio'), draft(2, 'Rate')])
+  const book = parseBookData(graph, [lecture(1, 'Ratio'), prepared(2, 'Rate')])
 
   assert.deepEqual(book.units.map(({ concept, status }) => ({ concept, status })), [
     { concept: 1, status: 'lecture' },
     { concept: 2, status: 'draft' },
   ])
+  assert.deepEqual(Object.keys(book.units[0]).sort(), ['body', 'chapter', 'concept', 'index', 'section', 'sourceTitle', 'status', 'title'])
+})
+
+test('accepts the legacy prepared marker and refuses it beside a teaching date', () => {
+  const graph = [
+    '# Topic: Drafts',
+    table(['#', 'Concept', 'Definition', 'Prerequisites'], [
+      ['1', 'Ratio', 'A comparison', '-'],
+      ['2', 'Rate', 'Change per unit', '1'],
+    ]),
+  ].join('\n')
+  const legacy = parseBookData(graph, [lecture(1, 'Ratio'), legacyDraft(2, 'Rate')])
+  assert.deepEqual(legacy.units.map(({ concept, status }) => ({ concept, status })), [
+    { concept: 1, status: 'lecture' },
+    { concept: 2, status: 'draft' },
+  ])
+
+  const dated = { ...legacyDraft(2, 'Rate'), text: legacyDraft(2, 'Rate').text.replace('concept: 2', 'concept: 2\ndate: 2026-10-28') }
+  assert.throws(() => parseBookData(graph, [dated]), /a prepared lecture carries no teaching date/)
+})
+
+test('refuses an unknown status value', () => {
+  const graph = oneConceptGraph
+  const published = { ...lecture(1), text: lecture(1).text.replace('date: 2026-10-28', 'status: published') }
+  assert.throws(() => parseBookData(graph, [published]), /frontmatter status is not part of the lecture format/)
 })
 
 test('keeps chapter and section order for mixed drafts and lectures', () => {
@@ -388,7 +419,7 @@ test('keeps chapter and section order for mixed drafts and lectures', () => {
       ['3', 'Scale', 'Size relation', '1', '2', '1'],
     ]),
   ].join('\n')
-  const book = parseBookData(graph, [draft(1, 'Ratio'), lecture(2, 'Rate'), draft(3, 'Scale')])
+  const book = parseBookData(graph, [prepared(1, 'Ratio'), lecture(2, 'Rate'), prepared(3, 'Scale')])
 
   assert.deepEqual(book.chapters.map(({ n, count }) => ({ n, count })), [{ n: 1, count: 2 }, { n: 2, count: 1 }])
   assert.deepEqual(book.units.map(({ concept, chapter, section, status, index }) => ({ concept, chapter, section, status, index })), [
@@ -398,12 +429,40 @@ test('keeps chapter and section order for mixed drafts and lectures', () => {
   ])
 })
 
-test('rejects a draft with a teaching date and an unknown status value', () => {
-  const graph = oneConceptGraph
-  const dated = { ...draft(1), text: draft(1).text.replace('status: draft', 'status: draft\ndate: 2026-10-28') }
-  assert.throws(() => parseBookData(graph, [dated]), /a draft has no teaching date/)
-  const published = { ...lecture(1), text: lecture(1).text.replace('date: 2026-10-28', 'status: published') }
-  assert.throws(() => parseBookData(graph, [published]), /frontmatter status must be "draft" or absent/)
+test('CLI labels an untaught Chapter and fails clearly on a malformed lecture file', () => {
+  const workspace = mkdtempSync(join(tmpdir(), 'study-plus-label-'))
+  try {
+    const graph = [
+      '# Topic: Rates',
+      '## Chapters',
+      '1. Basics: Core ideas',
+      '2. Uses: Applications',
+      '',
+      table(['#', 'Concept', 'Definition', 'Prerequisites', 'Chapter', 'Section'], [
+        ['1', 'Ratio', 'A comparison', '-', '1', '1'],
+        ['2', 'Rate', 'Change per unit', '1', '2', '1'],
+      ]),
+    ].join('\n')
+    const { topic, lectures } = makeTopic(workspace, graph, [lecture(1, 'Ratio'), prepared(2, 'Rate')])
+
+    const built = spawnSync(process.execPath, [builder, topic], { cwd: workspace, encoding: 'utf8' })
+    assert.equal(built.status, 0, built.stderr)
+    const bookPath = join(topic, 'book.html')
+    const payload = payloadOf(readFileSync(bookPath, 'utf8'))
+    assert.deepEqual(payload.units.map(({ concept, chapter, status }) => ({ concept, chapter, status })), [
+      { concept: 1, chapter: 1, status: 'lecture' },
+      { concept: 2, chapter: 2, status: 'draft' },
+    ])
+
+    const before = readFileSync(bookPath, 'utf8')
+    writeFileSync(join(lectures, '02-rate.md'), '---\nstatus: draft\ndate: 2026-10-28\nconcept: 2\n---\n\n# Rate\n')
+    const failed = spawnSync(process.execPath, [builder, topic], { cwd: workspace, encoding: 'utf8' })
+    assert.notEqual(failed.status, 0)
+    assert.match(failed.stderr, /02-rate\.md: a prepared lecture carries no teaching date/)
+    assert.equal(readFileSync(bookPath, 'utf8'), before, 'a failed build leaves the current book alone')
+  } finally {
+    rmSync(workspace, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+  }
 })
 
 test('CLI excludes lecture files under lectures/archive', () => {
@@ -417,7 +476,7 @@ test('CLI excludes lecture files under lectures/archive', () => {
         ['2', 'Rate', 'Change per unit', '1'],
       ]),
     ].join('\n')
-    const { topic, lectures } = makeTopic(workspace, graph, [lecture(1, 'Ratio'), draft(2, 'Rate')])
+    const { topic, lectures } = makeTopic(workspace, graph, [lecture(1, 'Ratio'), prepared(2, 'Rate')])
     mkdirSync(join(lectures, 'archive'), { recursive: true })
     writeFileSync(join(lectures, 'archive', '07-retired.md'), lecture(7, 'Retired').text)
 
