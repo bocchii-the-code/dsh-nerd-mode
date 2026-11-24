@@ -310,15 +310,18 @@ test('the path answer chooses the mode before either skill loads', () => {
 
 // The writing roles and the header live in `study`; a child reads a file beside its own SKILL.md.
 test('the writing roles and the header live in the study skill', () => {
-  assert.match(read('skills/study/references/dispatch-header.md'), /Preparation role/)
+  assert.match(read('skills/study/references/agents/dispatch-header.md'), /Preparation role/)
   assert.doesNotMatch(read('skills/study-plus/SKILL.md'), /Preparation role\.\*\*/)
-  assert.match(read('skills/study-plus/SKILL.md'), /references\/dispatch-header\.md/)
-  assert.match(read('skills/study/references/lecture.md'), /^# Lecture$/m)
-  assert.throws(() => read('skills/study/references/draft.md'), 'the draft contract is renamed')
+  assert.match(read('skills/study-plus/SKILL.md'), /references\/agents\/dispatch-header\.md/)
+  assert.match(read('skills/study/references/agents/lecture-contract.md'), /^# Lecture$/m)
+  assert.throws(() => read('skills/study/references/lecture.md'), 'the contract moved into agents/')
   for (const name of ['lecture', 'figure', 'proofread']) {
     const role = read(`skills/study/references/agents/${name}.md`)
     assert.match(role, /^# /, `the ${name} role has a title`)
     assert.doesNotMatch(role, /study-plus|\.\.\/study\//, `the ${name} role reads inside study only`)
+    for (const [, target] of role.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([^\s`)]+)/g)) {
+      assert.ok(existsSync(new URL(`../skills/study/${target}`, import.meta.url)), `the ${name} role points at an existing file: ${target}`)
+    }
   }
 })
 
@@ -331,8 +334,8 @@ test('the header and the contract have one copy', () => {
     }
   }
   walk('skills')
-  assert.deepEqual(files.filter((path) => read(path).includes('**Preparation role.**')), ['skills/study/references/dispatch-header.md'])
-  assert.deepEqual(files.filter((path) => path.endsWith('/lecture.md') && !path.includes('/agents/')), ['skills/study/references/lecture.md'])
+  assert.deepEqual(files.filter((path) => read(path).includes('**Preparation role.**')), ['skills/study/references/agents/dispatch-header.md'])
+  assert.deepEqual(files.filter((path) => path.endsWith('/lecture-contract.md')), ['skills/study/references/agents/lecture-contract.md'])
 })
 
 test('the path item lists only Courses that exist', () => {

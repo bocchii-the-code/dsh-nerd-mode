@@ -264,7 +264,7 @@ Next: <concept> because <reason>
 
 ## 9. Preparation roles
 
-Preparation splits into six roles. Each role has one file. `study` owns the lecture, figure, and proofread roles, and this skill owns research, graph, and consistency. The parent writes every dispatch prompt from three parts, in this order: the dispatch header in `study`'s `references/dispatch-header.md`, the role file verbatim, and the inputs for this run.
+Preparation splits into six roles. Each role has one file. `study` owns the lecture, figure, and proofread roles, and this skill owns research, graph, and consistency. The parent writes every dispatch prompt from three parts, in this order: the dispatch header in `study`'s `references/agents/dispatch-header.md`, the role file verbatim, and the inputs for this run.
 
 | Role | Runs | Writes | Returns |
 |---|---|---|---|
@@ -281,7 +281,7 @@ The skill's base directory appears on the host's line that names it for this ski
 
 ### The header block
 
-The header has one copy: `study`'s `references/dispatch-header.md`. Start every dispatch prompt with that block, copied verbatim.
+The header has one copy: `study`'s `references/agents/dispatch-header.md`. Start every dispatch prompt with that block, copied verbatim.
 
 ### Fallbacks
 

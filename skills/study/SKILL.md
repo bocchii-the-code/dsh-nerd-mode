@@ -11,9 +11,9 @@ The upper layer selects the path for multiple independent concepts. Follow that 
 
 ## The quick path
 
-A quick-path request is one complete answer with no Course record. Write the lecture in chat and save no file unless the learner names a path, then follow the lecture contract at `references/lecture.md`.
+A quick-path request is one complete answer with no Course record. Write the lecture in chat and save no file unless the learner names a path, then follow the lecture contract at `references/agents/lecture-contract.md`.
 
-When the host has a subagent tool, dispatch one lecture agent from `references/agents/lecture.md`. Start the prompt with the header in `references/dispatch-header.md`, give it the concept's rows, the brief, the supplied material, and one destination per concept the learner names. When the learner names no path, the prompt names no destination and asks for the finished lecture text in place of a file. Print that text in chat and save nothing. Dispatch no figure agent and no proofread agent. Draw any figure yourself, following this skill's figure rules. Without a subagent tool, write the lecture yourself.
+When the host has a subagent tool, dispatch one lecture agent from `references/agents/lecture.md`. Start the prompt with the header in `references/agents/dispatch-header.md`, give it the concept's rows, the brief, the supplied material, and one destination per concept the learner names. When the learner names no path, the prompt names no destination and asks for the finished lecture text in place of a file. Print that text in chat and save nothing. Dispatch no figure agent and no proofread agent. Draw any figure yourself, following this skill's figure rules. Without a subagent tool, write the lecture yourself.
 
 ## Teach accurately
 
@@ -85,7 +85,7 @@ For a one-off request with no graph, derive the level from the brief the upper l
 
 ## Write lectures
 
-The lecture contract has one copy: `references/lecture.md`, beside this file. Read it before you write a lecture. It carries the frontmatter, the content rules, the practice block, the chapter batch rules, the destinations, and the report. The writing standard above applies to every lecture unchanged. A prepared lecture is not teaching.
+The lecture contract has one copy: `references/agents/lecture-contract.md`, beside this file. Read it before you write a lecture. It carries the frontmatter, the content rules, the practice block, the chapter batch rules, the destinations, and the report. The writing standard above applies to every lecture unchanged. A prepared lecture is not teaching.
 
 ## Files and figures
 

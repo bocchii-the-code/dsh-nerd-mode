@@ -29,3 +29,5 @@ Blocked by: none
 ## Answer
 
 Moved `draft.md` to `references/lecture.md`, added `references/dispatch-header.md`, and moved the lecture, figure, and proofread role files to `references/agents/` under `study`. The proofread role reads `../lecture.md`, and the lecture role reads `../lecture.md` plus `../../SKILL.md`. `study/SKILL.md` names the contract, the header, and the three roles. Ticket 02 removed the duplicate header. Checked: no `study-plus` mention and no `../study/` path under `skills/study/references`.
+
+Review follow-up: the contract and the header also live under eferences/agents/, so one folder holds every preparation file. The role files resolve them from the skill root.
