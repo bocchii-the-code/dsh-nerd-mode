@@ -21,7 +21,15 @@ const lecture = (concept, title = `Concept ${concept}`) => ({
   text: `---\ndate: 2026-10-28\nconcept: ${concept}\n---\n\n# ${title}\n\nLecture body for ${title}.`,
 })
 
+// A prepared lecture carries the concept number and no teaching date. The
+// legacy `status: draft` marker is accepted for one release, so it gets its
+// own fixture.
 const draft = (concept, title = `Concept ${concept}`) => ({
+  name: `${String(concept).padStart(2, '0')}-${title.toLowerCase().replaceAll(' ', '-')}.md`,
+  text: `---\nconcept: ${concept}\n---\n\n# ${title}\n\nLecture body for ${title}.`,
+})
+
+const legacyDraft = (concept, title = `Concept ${concept}`) => ({
   name: `${String(concept).padStart(2, '0')}-${title.toLowerCase().replaceAll(' ', '-')}.md`,
   text: `---\nstatus: draft\nconcept: ${concept}\n---\n\n# ${title}\n\nLecture body for ${title}.`,
 })
@@ -359,7 +367,7 @@ test('CLI lets the page policy accept the injected book script', () => {
   }
 })
 
-test('parses draft and dated lecture status', () => {
+test('reads a taught lecture from its date and a prepared lecture from the missing date', () => {
   const graph = [
     '# Topic: Drafts',
     table(['#', 'Concept', 'Definition', 'Prerequisites'], [
@@ -373,6 +381,31 @@ test('parses draft and dated lecture status', () => {
     { concept: 1, status: 'lecture' },
     { concept: 2, status: 'draft' },
   ])
+  assert.deepEqual(Object.keys(book.units[0]).sort(), ['body', 'chapter', 'concept', 'index', 'section', 'sourceTitle', 'status', 'title'])
+})
+
+test('accepts the legacy prepared marker and refuses it beside a teaching date', () => {
+  const graph = [
+    '# Topic: Drafts',
+    table(['#', 'Concept', 'Definition', 'Prerequisites'], [
+      ['1', 'Ratio', 'A comparison', '-'],
+      ['2', 'Rate', 'Change per unit', '1'],
+    ]),
+  ].join('\n')
+  const legacy = parseBookData(graph, [lecture(1, 'Ratio'), legacyDraft(2, 'Rate')])
+  assert.deepEqual(legacy.units.map(({ concept, status }) => ({ concept, status })), [
+    { concept: 1, status: 'lecture' },
+    { concept: 2, status: 'draft' },
+  ])
+
+  const dated = { ...legacyDraft(2, 'Rate'), text: legacyDraft(2, 'Rate').text.replace('concept: 2', 'concept: 2\ndate: 2026-10-28') }
+  assert.throws(() => parseBookData(graph, [dated]), /a prepared lecture carries no teaching date/)
+})
+
+test('refuses an unknown status value', () => {
+  const graph = oneConceptGraph
+  const published = { ...lecture(1), text: lecture(1).text.replace('date: 2026-10-28', 'status: published') }
+  assert.throws(() => parseBookData(graph, [published]), /frontmatter status is not part of the lecture format/)
 })
 
 test('keeps chapter and section order for mixed drafts and lectures', () => {
@@ -396,14 +429,6 @@ test('keeps chapter and section order for mixed drafts and lectures', () => {
     { concept: 1, chapter: 1, section: 2, status: 'draft', index: 1 },
     { concept: 3, chapter: 2, section: 1, status: 'draft', index: 2 },
   ])
-})
-
-test('rejects a draft with a teaching date and an unknown status value', () => {
-  const graph = oneConceptGraph
-  const dated = { ...draft(1), text: draft(1).text.replace('status: draft', 'status: draft\ndate: 2026-10-28') }
-  assert.throws(() => parseBookData(graph, [dated]), /a draft has no teaching date/)
-  const published = { ...lecture(1), text: lecture(1).text.replace('date: 2026-10-28', 'status: published') }
-  assert.throws(() => parseBookData(graph, [published]), /frontmatter status must be "draft" or absent/)
 })
 
 test('CLI excludes lecture files under lectures/archive', () => {

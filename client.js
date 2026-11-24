@@ -1391,7 +1391,7 @@ window.__ModuleLoader__.load({
     // A block without a closing fence, or with a line that is not `key: value`,
     // returns null so the caller can leave the state empty.
     function lectureFrontmatter(lines) {
-      if (lines[0]?.trim() !== '---') return {};
+      if (lines[0]?.trim() !== '---') return null;
       const end = lines.findIndex((line, at) => at > 0 && line.trim() === '---');
       if (end === -1) return null;
       const fields = {};
@@ -1408,15 +1408,16 @@ window.__ModuleLoader__.load({
       const lines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n');
       const fields = lectureFrontmatter(lines);
       const heading = lines.find((line) => /^#\s+\S/.test(line));
-      const draft = fields !== null && fields.status === 'draft';
+      const status = fields !== null && fields.status !== undefined ? fields.status : null;
       const date = fields !== null && /^\d{4}-\d{2}-\d{2}$/.test(fields.date ?? '') ? fields.date : null;
-      // A draft that also carries a teaching date is malformed, so the block reads as unparsable.
-      const valid = fields !== null && !(draft && date !== null);
+      // A missing date marks prepared material. The legacy `status: draft` is
+      // accepted only without a date, and any other status is malformed.
+      const valid = fields !== null && (status === null || (status === 'draft' && date === null));
       return {
         title: heading === undefined ? slug : heading.replace(/^#\s+/, '').trim(),
         concept: valid && /^\d+$/.test(fields.concept ?? '') ? Number(fields.concept) : null,
         date: valid ? date : null,
-        draft: valid && draft,
+        draft: valid && date === null,
       };
     }
 

@@ -209,10 +209,17 @@ function parseLecture(file) {
   if (/^---\r?\n(?:[A-Za-z][\w-]*:.*\r?\n)+---(?:\r?\n|$)/m.test(text.slice(frontmatter[0].length))) {
     throw new Error(`${filename}: contains a second frontmatter block.`);
   }
+  // The date alone says whether the material is taught. `status: draft` is the
+  // legacy marker for prepared material: accepted for one release, refused from
+  // 0.8.0. An empty date counts as absent, so `date:` alone marks prepared.
   const status = fields.get('status');
-  if (status !== undefined && status !== 'draft') throw new Error(`${filename}: frontmatter status must be "draft" or absent.`);
-  if (status === 'draft' && fields.get('date')) throw new Error(`${filename}: a draft has no teaching date.`);
-  if (status !== 'draft' && !fields.get('date')) throw new Error(`${filename}: frontmatter needs a non-empty date field.`);
+  const date = fields.get('date');
+  if (status !== undefined && status !== 'draft') {
+    throw new Error(`${filename}: frontmatter status is not part of the lecture format. Remove the status line; a missing date marks prepared material.`);
+  }
+  if (status === 'draft' && date) {
+    throw new Error(`${filename}: a prepared lecture carries no teaching date. Remove the date or the status line.`);
+  }
   const conceptText = fields.get('concept') || '';
   if (!/^\d+$/.test(conceptText) || Number(conceptText) < 1) {
     throw new Error(`${filename}: frontmatter concept must be a positive integer.`);
@@ -223,7 +230,9 @@ function parseLecture(file) {
   return {
     filename,
     concept: Number(conceptText),
-    status: status === 'draft' ? 'draft' : 'lecture',
+    // Derived from the date and never read from the file, so the page data
+    // keeps its field name without the format carrying a status.
+    status: date ? 'lecture' : 'draft',
     title,
     display: titleCase(title),
     body: body.replace(/^#\s+.+?\s*$(?:\r?\n)?/m, '').replace(/^(?:\r?\n)+/, ''),

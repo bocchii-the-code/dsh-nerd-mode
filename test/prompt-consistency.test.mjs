@@ -298,6 +298,32 @@ test('a new Course asks for its name and handles a name collision', () => {
   assert.match(skill, /continue that Course or use another name/i)
 })
 
+test('the path answer chooses the mode before either skill loads', () => {
+  const section = read('assets/section.md')
+  assert.match(section, /The path answer chooses the mode before either skill loads/)
+  assert.match(section, /loads `study` alone: it writes the lecture in chat/)
+  const study = read('skills/study/SKILL.md')
+  assert.match(study, /## The quick path/)
+  assert.match(study, /references\/agents\/lecture\.md/)
+  assert.match(study, /Dispatch no figure agent and no proofread agent/)
+})
+
+// The writing roles and the header live in `study`. A child reads a file
+// beside its own SKILL.md, so a path that climbs into the other skill folder
+// breaks an install that ships the two skills apart.
+test('the writing roles and the header live in the study skill', () => {
+  assert.match(read('skills/study/references/dispatch-header.md'), /Preparation role/)
+  assert.doesNotMatch(read('skills/study-plus/SKILL.md'), /Preparation role\.\*\*/)
+  assert.match(read('skills/study-plus/SKILL.md'), /references\/dispatch-header\.md/)
+  assert.match(read('skills/study/references/lecture.md'), /^# Lecture$/m)
+  assert.throws(() => read('skills/study/references/draft.md'), 'the draft contract is renamed')
+  for (const name of ['lecture', 'figure', 'proofread']) {
+    const role = read(`skills/study/references/agents/${name}.md`)
+    assert.match(role, /^# /, `the ${name} role has a title`)
+    assert.doesNotMatch(role, /study-plus|\.\.\/study\//, `the ${name} role reads inside study only`)
+  }
+})
+
 test('the path item lists only Courses that exist', () => {
   for (const path of ['assets/section.md', 'skills/study-plus/SKILL.md']) {
     assert.match(read(path), /only for a Course that exists under `study\/`/i, `${path} lost the existing-Course rule`)

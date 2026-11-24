@@ -2,6 +2,23 @@
 
 Every npm release of `dsh-nerd-mode` gets an entry here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/), newest first.
 
+## [0.7.0] - 2026-11-24
+
+### Added
+
+- One Book brief in `graph.md`: one term per concept, one symbol per quantity, each Chapter's outcome, and every concept's prerequisite row. Every Chapter receives it verbatim, so parallel Chapters share one vocabulary.
+- A quick path. The opening question's path item chooses one complete answer or a Course. The first loads `study` alone, writes in chat, saves only at a path the learner names, and dispatches one lecture agent.
+
+### Changed
+
+- Lecture preparation moved to `study`. The lecture contract, the dispatch header, and the lecture, figure, and proofread roles live under `skills/study/references/`. `study-plus` reads them from the loaded skill and keeps research, the graph, and the consistency review.
+- The `study-draft` role is now `study-lecture`, named for the artifact it writes.
+- A lecture file carries the concept number and a teaching date when taught, and no date while it is prepared. The Book labels an untaught lecture from the missing date.
+
+### Removed
+
+- The `status` field in lecture frontmatter. New writes omit it. **Deprecated:** the parser accepts `status: draft` with no date through 0.7.x and refuses it from 0.8.0. It already refuses that marker beside a teaching date and refuses any other status value.
+
 ## [0.6.1] - 2026-11-20
 
 ### Added

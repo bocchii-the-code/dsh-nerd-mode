@@ -1478,7 +1478,7 @@ const lectureFixture = (overrides = {}) => ({
     'study/algebra/state.md': '| # | Concept |',
     'study/algebra/lectures/book.html': '<h1>Book</h1>',
     'study/algebra/lectures/01-sets.md': [
-      '---', 'status: draft', 'concept: 1', '---', '# Sets and Their Laws', '',
+      '---', 'concept: 1', '---', '# Sets and Their Laws', '',
     ].join('\n'),
     'study/algebra/lectures/02-groups.md': [
       '---', 'date: 2026-10-28', 'concept: 2', '---', '# Groups and Homomorphisms', '',
@@ -1690,6 +1690,19 @@ test('keeps a lecture whose frontmatter will not parse, with no mark', async () 
 
   assert.deepEqual(lectureRows(tree, 'algebra'), ['03, Broken but Listed'])
   assert.equal(lectureEntry(tree, 'algebra', '03').props['aria-label'], '03, Broken but Listed')
+})
+
+test('marks a prepared lecture from the missing date and accepts the legacy marker', async () => {
+  const view = renderLectures({
+    dirs: { study: ['algebra'], 'study/algebra/lectures': ['05-prepared.md', '06-legacy.md'] },
+    files: {
+      'study/algebra/lectures/05-prepared.md': ['---', 'concept: 5', '---', '# Prepared Sets', ''].join('\n'),
+      'study/algebra/lectures/06-legacy.md': ['---', 'status: draft', 'concept: 6', '---', '# Legacy Sets', ''].join('\n'),
+    },
+  })
+  const tree = await view.settle()
+
+  assert.deepEqual(lectureRows(tree, 'algebra'), ['05, Prepared Sets, Draft', '06, Legacy Sets, Draft'])
 })
 
 test('treats a draft that also carries a teaching date as malformed', async () => {
