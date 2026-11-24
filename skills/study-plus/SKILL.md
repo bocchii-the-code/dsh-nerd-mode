@@ -84,11 +84,11 @@ A wrong order mis-teaches for weeks. Do not skip the approval.
 A prepared lecture is complete teaching material written before any Concept cycle. It is not teaching, it carries no teaching date, and it changes no learner state.
 
 1. Compute one destination per concept: `study/<course>/lectures/<NN>-<concept-slug>.md`, where `NN` is the graph's concept number padded to at least two digits. The list covers every concept, including skipped concepts.
-2. Dispatch one `study-lecture` per Chapter when the host has a subagent tool, from `study`'s `references/agents/lecture.md`. Each prompt carries its Chapter's rows, the rows of every prerequisite outside the Chapter, the three brief lines, the Book brief verbatim, that Chapter's section of `sources.md`, and an explicit destination list. Copy `Goal`, `Background`, and `Teaching level` from `graph.md` verbatim: do not compress, summarize, or rewrite them. Two agents never share a destination path. Dispatch as many at once as the host allows. Without a subagent tool, write each Chapter yourself under `study` and the same contract.
+2. Dispatch one `study-lecture` per Chapter when the host has a subagent tool. Each prompt names the role, gives the path to `study`'s `SKILL.md`, and carries its Chapter's rows, the rows of every prerequisite outside the Chapter, the three brief lines, the Book brief verbatim, that Chapter's section of `sources.md`, and an explicit destination list. Copy `Goal`, `Background`, and `Teaching level` from `graph.md` verbatim: do not compress, summarize, or rewrite them. Two agents never share a destination path. Dispatch as many at once as the host allows. Without a subagent tool, write each Chapter yourself under `study` and the same contract.
 3. Check every returned file: path, the `concept` number, no teaching date, one H1, coverage of every concept in the Chapter, prerequisite consistency, use of the supplied material, the chapter opener in the Chapter's first lecture, the practice block with a reasoned answer for each item, and any contradiction across Chapters. Report a contradiction in one line.
 4. Keep a valid existing prepared or taught lecture at a destination. Report an occupied or unrecognized target and ask the learner how to resolve it instead of overwriting.
-5. Collect every figure request from the lecture reports and dispatch `study-figure` once from `study`'s `references/agents/figure.md`, with the Course's `diagrams/` root and one destination per request, `study/<course>/diagrams/<name>.svg`. Every figure a lecture names exists at its path, or the report names the missing figure in one line.
-6. Dispatch one `study-proofread` per Chapter batch, in parallel, with disjoint file lists, from `study`'s `references/agents/proofread.md`. It fixes typos, punctuation, term spelling, and format in place, and reports coverage gaps, prerequisite conflicts, and missing practice blocks.
+5. Collect every figure request from the lecture reports and dispatch `study-figure` once, naming `## The figure role` in `study`'s `SKILL.md`, with the Course's `diagrams/` root and one destination per request, `study/<course>/diagrams/<name>.svg`. Every figure a lecture names exists at its path, or the report names the missing figure in one line.
+6. Dispatch one `study-proofread` per Chapter batch, in parallel, with disjoint file lists, naming `## The proofread role` in `study`'s `SKILL.md`. It fixes typos, punctuation, term spelling, and format in place, and reports coverage gaps, prerequisite conflicts, and missing practice blocks.
 7. After proofreading, dispatch one `study-consistency` over the whole Book from `references/agents/consistency.md`. It writes no file and reports each defect with its file and line. A graph change still runs this over the whole Book.
 8. Report the result: written paths, preserved paths, missing lectures, figure paths, proofread fixes, and consistency defects. A failed agent names its Chapter, and you write that Chapter yourself. Never print the lectures in chat. The learner can ask for one by name.
 9. Rebuild the HTML Book from the available material (section 8). A failed build does not block learning.
@@ -264,7 +264,7 @@ Next: <concept> because <reason>
 
 ## 9. Preparation roles
 
-Preparation splits into six roles. Each role has one file. `study` owns the lecture, figure, and proofread roles, and this skill owns research, graph, and consistency. The parent writes every dispatch prompt from three parts, in this order: the dispatch header in `study`'s `references/agents/dispatch-header.md`, the role file verbatim, and the inputs for this run.
+Preparation splits into six roles. `study` owns the lecture, figure, and proofread roles, and this skill owns research, graph, and consistency. The three `study` roles live inside `study`'s `SKILL.md`. A dispatch for one of them names the role, gives the path to `SKILL.md`, and carries the inputs for this run. The child reads the file and follows the role section and the preparation header, so no role text is copied. A dispatch for one of this skill's roles copies that role file verbatim after the header block.
 
 | Role | Runs | Writes | Returns |
 |---|---|---|---|
@@ -275,13 +275,11 @@ Preparation splits into six roles. Each role has one file. `study` owns the lect
 | `study-proofread` | Once per Chapter batch | the same lecture files | mechanical fixes made, judgment calls |
 | `study-consistency` | Once per Book, after proofreading | nothing | whole-Book defects |
 
-The research, graph, and consistency role files sit under this skill's `references/agents/`. The figure and proofread role files sit under `study`'s `references/agents/`. The lecture role file sits there too and also holds the lecture contract, so one file carries the role and the rules a lecture child follows.
-
-The skill's base directory appears on the host's line that names it for this skill content. A role file in `study` resolves from `study`'s base directory, so read that skill's own line before you copy a path. Before you copy a role file into a dispatch prompt, replace every `${CLAUDE_SKILL_DIR}` with the base directory of the skill that owns the file, so the dispatched agent receives a real path and never the token. When no such line appears, the directory that holds the owning `SKILL.md` is the base. Never resolve a role file or the lecture contract from the workspace: an installed plugin does not sit in the workspace.
+The research, graph, and consistency role files sit under this skill's `references/agents/`. The lecture, figure, and proofread roles sit inside `study`'s `SKILL.md`, with the preparation header, so one file carries every rule a lecture child follows. Never resolve a role file from the workspace: an installed plugin does not sit in the workspace.
 
 ### The header block
 
-The header has one copy: `study`'s `references/agents/dispatch-header.md`. Start every dispatch prompt with that block, copied verbatim.
+The header has one copy: `## The preparation header` in `study`'s `SKILL.md`. The parent copies that block into every dispatch prompt, verbatim, so no child reads another skill's folder.
 
 ### Fallbacks
 

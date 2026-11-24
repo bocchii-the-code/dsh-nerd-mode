@@ -133,11 +133,11 @@ test('the graph approval keeps the table out of the question text', () => {
 
 // Four lecture rules: a concrete opening, an adjacent figure, a chapter map, and no decorative text.
 const LECTURE_RULES = [
-  /Start from one concrete instance/,
+  /Start from the smallest case that shows the mechanism/,
   /Put the figure next to the paragraph it explains/,
   /When no honest figure exists/,
   /open each chapter with one figure/,
-  /Delete asides, restatements, and footnotes/,
+  /Delete asides, announcements, restatements, and footnotes/,
   /Skip the intuition and the concrete opening/,
 ]
 
@@ -151,7 +151,7 @@ test('the lecture standard keeps the visual and concrete rules', () => {
 // The lecture format grammar, one anchor per rule sentence. A rule deleted
 // from the skill fails here. The example's own shape is checked separately.
 const FORMAT_RULES = [
-  ['the paragraph floor', /Keep a teaching paragraph to two or three sentences and forty prose words or fewer/],
+  ['the paragraph floor', /Keep a teaching paragraph to four sentences and sixty prose words or fewer/],
   ['the one-sentence exception', /A one-sentence paragraph is allowed only for a transition, a definition, a step label, or a caveat line/],
   ['the merged opener', /the Chapter opener and the section opener are one block/],
   ['the step-order drop', /It drops the step-order list when the Chapter part already gave the order/],
@@ -183,6 +183,13 @@ const FORMAT_RULES = [
   ['the bold-line ban', /Never set a whole bold line as a heading/],
   ['the raw syntax ban', /Never write raw HTML, callout syntax, or Mermaid/],
   ['the lecture-link ban', /never link to another lecture file/],
+  ['the motivation rule', /Open with the failure the idea prevents/],
+  ['the disclosure rule', /Generalize by difference/],
+  ['the structure rule', /Pair each abstract definition with a concrete instance/],
+  ['the precision rule', /Never open a sentence with a symbol/],
+  ['the counterfactual rule', /Name the wrong answer the reader is likely to hold/],
+  ['the prose rule', /Keep the subject and the verb close/],
+  ['the where-line placement', /one line directly below the first display formula that uses it/],
 ]
 
 test('the lecture format keeps every rule', () => {
@@ -282,8 +289,8 @@ test('the example lecture follows the format', () => {
     const joined = block.join(' ').trim()
     const sentences = sentencesIn(joined).length
     const words = wordsIn(joined)
-    assert.ok(sentences <= 3, `the example lecture has a paragraph of ${sentences} sentences: ${block[0].slice(0, 60)}`)
-    assert.ok(words <= 40, `the example lecture has a paragraph of ${words} words: ${block[0].slice(0, 60)}`)
+    assert.ok(sentences <= 4, `the example lecture has a paragraph of ${sentences} sentences: ${block[0].slice(0, 60)}`)
+    assert.ok(words <= 60, `the example lecture has a paragraph of ${words} words: ${block[0].slice(0, 60)}`)
   }
 
   for (const line of lines) {
@@ -304,26 +311,23 @@ test('the path answer chooses the mode before either skill loads', () => {
   assert.match(section, /loads `study` alone: it writes the lecture in chat/)
   const study = read('skills/study/SKILL.md')
   assert.match(study, /## The quick path/)
-  assert.match(study, /references\/agents\/lecture\.md/)
+  assert.match(study, /## The lecture role/)
   assert.match(study, /Dispatch no figure agent and no proofread agent/)
+  assert.match(study, /Dispatch one writing check over the finished text/)
 })
 
-// The writing roles and the header live in `study`; a child reads a file beside its own SKILL.md.
-test('the writing roles and the header live in the study skill', () => {
-  assert.match(read('skills/study/references/agents/dispatch-header.md'), /Preparation role/)
-  assert.doesNotMatch(read('skills/study-plus/SKILL.md'), /Preparation role\.\*\*/)
-  assert.match(read('skills/study-plus/SKILL.md'), /references\/agents\/dispatch-header\.md/)
-  assert.match(read('skills/study/references/agents/lecture.md'), /^# Lecture$/m)
-  assert.match(read('skills/study/references/agents/lecture.md'), /## Frontmatter/, 'the role file also holds the contract')
-  assert.throws(() => read('skills/study/references/agents/lecture-contract.md'), 'the role and the contract are one file')
-  for (const name of ['lecture', 'figure', 'proofread']) {
-    const role = read(`skills/study/references/agents/${name}.md`)
-    assert.match(role, /^# /, `the ${name} role has a title`)
-    assert.doesNotMatch(role, /study-plus|\.\.\/study\//, `the ${name} role reads inside study only`)
-    for (const [, target] of role.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([^\s`)]+)/g)) {
-      assert.ok(existsSync(new URL(`../skills/study/${target}`, import.meta.url)), `the ${name} role points at an existing file: ${target}`)
-    }
+// The writing standard, the header, and the three roles live in one file, so no copy can drift.
+test('the writing rules live in one file', () => {
+  const study = read('skills/study/SKILL.md')
+  for (const section of ['## The preparation header', '## The lecture role', '## The figure role', '## The proofread role']) {
+    assert.match(study, new RegExp(section), `the study skill lost ${section}`)
   }
+  assert.match(study, /### Frontmatter/, 'the role file and the contract are one file')
+  assert.match(study, /### Destinations/, 'the role file and the contract are one file')
+  assert.equal(existsSync(new URL('../skills/study/references/agents', import.meta.url)), false, 'the role folder is gone')
+  assert.equal(existsSync(new URL('../skills/study/references/checklist.md', import.meta.url)), true, 'the checklist exists')
+  assert.doesNotMatch(read('skills/study-plus/SKILL.md'), /Preparation role\.\*\*/)
+  assert.match(read('skills/study-plus/SKILL.md'), /## The preparation header/)
 })
 
 test('the header and the contract have one copy', () => {
@@ -335,8 +339,23 @@ test('the header and the contract have one copy', () => {
     }
   }
   walk('skills')
-  assert.deepEqual(files.filter((path) => read(path).includes('**Preparation role.**')), ['skills/study/references/agents/dispatch-header.md'])
-  assert.deepEqual(files.filter((path) => path.endsWith('/lecture.md')), ['skills/study/references/agents/lecture.md'])
+  assert.deepEqual(files.filter((path) => read(path).includes('**Preparation role.**')), ['skills/study/SKILL.md'])
+  assert.deepEqual(files.filter((path) => path.endsWith('/lecture.md')), [])
+  assert.deepEqual(files.filter((path) => path.endsWith('/dispatch-header.md')), [])
+})
+
+// The checklist turns the six dimensions into questions a checker can answer.
+const CHECKLIST_SECTIONS = ['Motivation', 'Disclosure', 'Structure', 'Precision', 'Counterfactual', 'Prose']
+
+test('the checklist keeps six dimensions with questions under each', () => {
+  const checklist = read('skills/study/references/checklist.md')
+  const headings = [...checklist.matchAll(/^## (.+)$/gm)].map((match) => match[1])
+  assert.deepEqual(headings, CHECKLIST_SECTIONS, 'the checklist keeps the six dimensions in order')
+  for (const section of checklist.split(/^## /m).slice(1)) {
+    const lines = section.split('\n').filter((line) => line.startsWith('- [ ]'))
+    assert.ok(lines.length >= 3, `${section.split('\n')[0]} carries at least three questions`)
+    for (const line of lines) assert.match(line, /\?$/, `every checklist line asks a question: ${line}`)
+  }
 })
 
 test('the path item lists only Courses that exist', () => {

@@ -150,8 +150,12 @@ A short set of exercises, each with a reasoned answer, at the end of a lecture. 
 _Avoid_: exercise set, homework, quiz
 
 **Proofread** (逐篇校对):
-A review pass over one written file. It fixes typos, punctuation, term spelling, and format in place, and reports judgment calls such as incomplete coverage, a prerequisite conflict, or a missing example. It changes no learner state.
+A review pass over one written file. It fixes typos, punctuation, term spelling, and format in place, answers the revision checklist, and reports judgment calls such as incomplete coverage, a prerequisite conflict, or a missing example. It changes no learner state.
 _Avoid_: spell check, edit pass, QA
+
+**Writing check**:
+A read-only pass over one lecture or one Chapter batch. It answers the revision checklist and reports each failed line with its file and line. It writes nothing, fixes nothing, and changes no learner state.
+_Avoid_: review, audit, quality gate
 
 **Consistency review** (跨章审校):
 A read-only pass over the whole Book after per-file proofreading. It looks for prerequisite-order contradictions, repeated examples, term drift, and claims that conflict across Chapters. It reports defects and writes nothing.
