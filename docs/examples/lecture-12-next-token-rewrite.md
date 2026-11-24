@@ -30,11 +30,11 @@ front: "The cat sat on the"   back: mat
 front: ""                     back: The        (the first token has an empty prefix)
 ```
 
-Training does one thing: lower the penalty on the backs of all the cards at once.
+Training does one thing: lower the penalty on the backs of all the cards at once. The model never sees a whole document as one object, so the only signal it gets is the penalty at each filled card.
 
 The deck analogy breaks in one place. Real flashcards are independent questions. These cards all come from running sentences, and one shared model answers all of them.
 
-Improving one answer changes millions of others.
+Improving one answer changes millions of others. Every card shares the same weights, so a change that helps one prefix moves the scores at every other prefix.
 
 ## 2. The step probabilities multiply into the whole-text probability
 
@@ -118,7 +118,7 @@ Two readings. Position 4 is the confident guess: $\langle$EOS$\rangle$ after a c
 
 Position 2 is the shaky guess: probability 0.3 on "cat", cost 1.2040 nats, about 5.4 times more. The ratio is $-\log$ doing concept #10's work, because loss punishes small probability exponentially.
 
-Every number is the log of a probability, so the average compares across positions, documents, and corpora.
+Every number is the log of a probability, so the average compares across positions, documents, and corpora. The unit cancels document length, so a four-token toy and a billion-token corpus report on one scale.
 
 ## 5. Where cross-entropy attaches: one prefix at a time
 
@@ -190,13 +190,13 @@ prefix: The key to the cabinets   target: is     (singular subject governs the v
 
 The verb agrees with the subject three words back, not with the nearest noun "cabinet". To lower the loss on these two cards, the model must learn relations across the whole context.
 
-The one-step target rewards long-range dependence.
+The one-step target rewards long-range dependence. A model that only counted the nearest word would miss the agreement in both cards.
 
 *Source: Lec2, "The next token can depend on distant words", citing Linzen, Dupoux & Goldberg 2016.*
 
 Every card feeds the same $\theta$. "The keys to the cabinet are", "The dogs near the house are" and "The key to the cabinets is" all pull the same weights.
 
-That is why one small model absorbs millions of questions.
+That is why one small model absorbs millions of questions. Each question is a different prefix rather than a separate model, so the weights learn one conditional distribution and reuse it.
 
 ## 8. Masked prediction keeps the score and breaks the factorization
 
@@ -227,7 +227,7 @@ Two further cautions, stated precisely.
 
 First, during training the prefix is always true text, never the model's own earlier guesses. The model consumes its own output only at generation time.
 
-A model can score well on true prefixes and still drift when it feeds on itself.
+A model can score well on true prefixes and still drift when it feeds on itself. At generation time the prefix contains the model's own output, so one wrong token becomes context for the next.
 
 Second, the floor $\mathbb{H}(q)$ is an average property of the data distribution. Text is not a die with fixed probabilities per prefix, so a perfect-model floor is a useful picture that no finite model attains.
 

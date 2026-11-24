@@ -5,11 +5,11 @@ A dsh skill that runs a study session against a durable, dated record of what on
 ## Language
 
 **study** (小课):
-The no-grading guide. Teaches one concept or one task in steps, stops once at a fork, and keeps no learner record. It owns the teaching and lecture-writing standard. It writes lecture drafts when `study-plus` passes an approved graph and one destination per Concept. It may draw an SVG figure on its own when a picture helps.
+The no-grading guide. Teaches one concept or one task in steps, stops once at a fork, and keeps no learner record. It owns the teaching and lecture-writing standard, the lecture contract, and the lecture, figure, and proofread roles. It writes lecture files when `study-plus` passes an approved graph, one destination per Concept, and the Book brief. It may draw an SVG figure on its own when a picture helps.
 _Avoid_: quick class, mini lesson, tutorial, study mode
 
 **study-plus** (大课):
-The recorded learning skill. Organizes one Course as a Book of Chapters and Sections, teaches and assesses one concept at a time, and keeps the learner model and saved teaching material. It follows the study writing standard before it teaches.
+The recorded learning skill. Organizes one Course as a Book of Chapters and Sections, teaches and assesses one concept at a time, and keeps the learner model and saved teaching material. It loads `study` for the writing standard and passes the Book brief and the Chapter inputs. It owns research, the graph, the consistency review, and the Book.
 _Avoid_: study, lesson, mentor, tutor
 
 **Nerd Mode**:
@@ -76,6 +76,10 @@ _Avoid_: learner level, proficiency, difficulty
 The three `graph.md` lines passed verbatim to `study`: `Goal`, `Background`, and `Teaching level`. It is context for writing a lecture, not a record of what the learner knows.
 _Avoid_: learner profile, learner model, settings
 
+**Book brief**:
+The shared writing context for one Book, held as a section of `graph.md`: one term per concept, one symbol per quantity, each Chapter's outcome, and the rows of its neighbours. The parent passes it verbatim to every Chapter writer, so parallel Chapters use one vocabulary. It is not evidence and not learner state.
+_Avoid_: style guide, prompt, glossary
+
 **Source note** (调研笔记):
 The research output for one Course, saved as `study/<course>/sources.md`. It lists sourced points per Chapter and names where each load-bearing claim comes from. It is working material, is never evidence, and never appears in the Book.
 _Avoid_: research file, bibliography, reading list
@@ -141,12 +145,8 @@ _Avoid_: ready, next topic, backlog
 **Veto**:
 The learner overriding the chosen concept. A run of vetoes is a signal that the learning order is wrong.
 
-**Lecture draft**:
-Complete teaching material prepared from an approved concept graph before a Concept cycle. It sits in the Concept's final lecture path, carries `status: draft` and the Concept number, and has no teaching date. It ends with a practice block. It is not evidence that teaching or learning took place.
-_Avoid_: Lecture, taught lecture
-
 **Practice block**:
-A short set of exercises, each with a reasoned answer, at the end of a lecture or a Lecture draft. It is ungraded, is never reused as a graded question, and never counts as evidence.
+A short set of exercises, each with a reasoned answer, at the end of a lecture. It is ungraded, is never reused as a graded question, and never counts as evidence.
 _Avoid_: exercise set, homework, quiz
 
 **Proofread** (逐篇校对):
@@ -162,8 +162,8 @@ The folder `lectures/archive/` inside a Course. It holds the lecture file of a C
 _Avoid_: trash, backup
 
 **Lecture**:
-The teaching explanation for one Concept during a Concept cycle. It is not a Book, a Chapter, a Section, or a file. A saved Markdown copy records the explanation, and that copy carries the teaching date.
-_Avoid_: lesson, chapter, section, content dump
+The teaching explanation for one Concept, prepared before a Concept cycle or delivered during one. It is not a Book, a Chapter, a Section, or a file. A saved Markdown copy records the explanation. It carries the teaching date once the Concept is taught, and no date while the material is only prepared.
+_Avoid_: draft (as a file kind), lesson, chapter, section, content dump
 
 **Lecture body**:
 The teaching part of a lecture: the numbered steps and the closing summary. The four-part opener and the locating figure sit before it. The key-terms table and the practice block sit after it.
@@ -178,7 +178,7 @@ One SVG image that shows one idea, used in a lesson or lecture.
 _Avoid_: chart, picture
 
 **Figure request** (图单):
-A list a draft writer emits for one Chapter. Each entry names the figure file, what the figure shows, and the data points it plots. The figure agent renders every entry to `diagrams/` and reports the paths. It is a work order, not lecture text.
+A list a lecture writer emits for one Chapter. Each entry names the figure file, what the figure shows, and the data points it plots. The figure agent renders every entry to `diagrams/` and reports the paths. It is a work order, not lecture text.
 _Avoid_: figure list, image spec, chart plan
 
 **Symbol definition** (符号定义):

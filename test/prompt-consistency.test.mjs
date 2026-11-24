@@ -151,7 +151,11 @@ test('the lecture standard keeps the visual and concrete rules', () => {
 // The lecture format grammar, one anchor per rule sentence. A rule deleted
 // from the skill fails here. The example's own shape is checked separately.
 const FORMAT_RULES = [
-  ['the paragraph limit', /Keep a paragraph to three sentences or fewer and forty prose words or fewer/],
+  ['the paragraph floor', /Keep a teaching paragraph to two or three sentences and forty prose words or fewer/],
+  ['the one-sentence exception', /A one-sentence paragraph is allowed only for a transition, a definition, a step label, or a caveat line/],
+  ['the merged opener', /the Chapter opener and the section opener are one block/],
+  ['the step-order drop', /It drops the step-order list when the Chapter part already gave the order/],
+  ['the list shape', /A list carries one grammatical shape/],
   ['the inline math word count', /Count an inline math span as one word/],
   ['the apparatus order', /the four-part opener, the locating figure, numbered steps, the summary, the key-terms table, and the practice block/],
   ['the apparatus and structure split', /The order fixes the apparatus, not the number of teaching sections/],
