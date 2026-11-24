@@ -27,3 +27,5 @@ Blocked by: 01
 ## Answer
 
 `## Book brief` is documented once, in the graph format, with Terms, Symbols, Chapter outcomes, and Neighbours. It is written at graph approval and rewritten on a graph change. Section 3 passes it verbatim in every Chapter dispatch, and the lecture contract lists it as an input. A header-only Symbols table is allowed.
+
+The review added one step: a symbol a lecture introduces gets its row in the brief before the next dispatch, so an empty table has a fill path.

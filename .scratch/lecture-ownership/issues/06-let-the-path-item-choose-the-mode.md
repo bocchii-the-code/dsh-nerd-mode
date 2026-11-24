@@ -26,3 +26,5 @@ Blocked by: 02
 ## Answer
 
 The path item chooses the mode in `assets/section.md`: the no-Course answer loads `study` alone, writes in chat, saves only at a named path, and dispatches one lecture agent. `study/SKILL.md` gains `## The quick path` with one role file and no figure or proofread agent. Prompt tests pin both anchors.
+
+The review named the no-destination case: the dispatch names no path and returns the finished text, and the parent prints it in chat.
