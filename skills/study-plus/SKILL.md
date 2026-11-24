@@ -92,6 +92,7 @@ A prepared lecture is complete teaching material written before any Concept cycl
 7. After proofreading, dispatch one `study-consistency` over the whole Book from `references/agents/consistency.md`. It writes no file and reports each defect with its file and line. A graph change still runs this over the whole Book.
 8. Report the result: written paths, preserved paths, missing lectures, figure paths, proofread fixes, and consistency defects. A failed agent names its Chapter, and you write that Chapter yourself. Never print the lectures in chat. The learner can ask for one by name.
 9. Rebuild the HTML Book from the available material (section 8). A failed build does not block learning.
+10. When a lecture introduced a symbol, add its row to the `Symbols` table of the Book brief before the next Chapter dispatch.
 
 A partial batch is normal. Completed lectures stay on disk, the Book includes them, the report names the missing ones, and the learner can keep going. When the learner selects a concept with no prepared lecture, write that lecture before teaching starts. Section 8 shows the lecture frontmatter. The lecture contract in `study` owns the rest.
 

@@ -1694,15 +1694,16 @@ test('keeps a lecture whose frontmatter will not parse, with no mark', async () 
 
 test('marks a prepared lecture from the missing date and accepts the legacy marker', async () => {
   const view = renderLectures({
-    dirs: { study: ['algebra'], 'study/algebra/lectures': ['05-prepared.md', '06-legacy.md'] },
+    dirs: { study: ['algebra'], 'study/algebra/lectures': ['05-prepared.md', '06-legacy.md', '07-odd-date.md'] },
     files: {
       'study/algebra/lectures/05-prepared.md': ['---', 'concept: 5', '---', '# Prepared Sets', ''].join('\n'),
       'study/algebra/lectures/06-legacy.md': ['---', 'status: draft', 'concept: 6', '---', '# Legacy Sets', ''].join('\n'),
+      'study/algebra/lectures/07-odd-date.md': ['---', 'date: 28 Oct 2026', 'concept: 7', '---', '# Odd Sets', ''].join('\n'),
     },
   })
   const tree = await view.settle()
 
-  assert.deepEqual(lectureRows(tree, 'algebra'), ['05, Prepared Sets, Draft', '06, Legacy Sets, Draft'])
+  assert.deepEqual(lectureRows(tree, 'algebra'), ['05, Prepared Sets, Draft', '06, Legacy Sets, Draft', '07, Odd Sets'])
 })
 
 test('treats a draft that also carries a teaching date as malformed', async () => {

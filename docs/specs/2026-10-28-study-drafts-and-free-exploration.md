@@ -10,7 +10,7 @@ Learners wait between concepts while each teaching explanation is prepared. The 
 
 After the learner approves a concept graph and identifies any Concepts to skip, `/study-plus` passes the approved graph and relevant material to `/study`. `/study` prepares a complete lecture draft for every Concept, including skipped Concepts. Drafts do not count as teaching or change the learner model.
 
-Drafts use the final lecture location and carry `status: draft`, a `concept` number, and no teaching date. During a Concept cycle, `/study` revises the draft for the learner and current material, then saves it as the dated Lecture. The HTML Book updates automatically and labels drafts separately from Lectures.
+Lecture files use the final lecture location and carry a `concept` number. Before a Concept cycle they carry no teaching date. During a Concept cycle, `/study` revises the file for the learner and current material, then saves it as the dated Lecture. The HTML Book updates automatically and labels drafts separately from Lectures.
 
 Remove `plan.md`, the persistent Target, and the mandatory prerequisite Path from the active model. A learner can choose any Chapter or Concept. Prerequisites remain useful for explanation and non-binding recommendations. A Chapter selection continues in Book order, one Concept cycle at a time.
 
@@ -44,14 +44,14 @@ Remove `plan.md`, the persistent Target, and the mandatory prerequisite Path fro
 ## Acceptance Criteria
 
 - Graph approval clearly states that all Concepts, including skipped Concepts, will receive drafts after the skip choice.
-- Draft frontmatter has `status: draft` and the graph's Concept number. It has no teaching date.
+- Prepared frontmatter has the graph's Concept number and no teaching date. No status field exists.
 - Draft generation does not change `state.md` or append to `log.md`.
 - A draft contains teaching material and examples, not the unseen assessment set or its grading criteria.
 - `/study` only reads and writes the specific lecture paths passed to it. It never reads or writes the graph, learner state, cycle log, or legacy plan file.
 - Drafts are assigned to non-overlapping Chapter work when subagents are available. The main agent checks file paths, frontmatter, Concept coverage, prerequisites, supplied material, and clear cross-Chapter contradictions. It writes by Chapter if subagents are unavailable.
 - A valid existing draft is preserved on retry. A valid dated Lecture is not replaced by a draft. An occupied or unrecognized target is reported for user resolution, not overwritten.
 - Partial batch completion preserves completed drafts, updates the Book from available materials, reports missing drafts, and allows the learner to continue. A missing draft for the selected Concept is written before that Concept is taught.
-- During actual teaching, the same file is revised for the current learner and material, gets the teaching date, and no longer has `status: draft`.
+- During actual teaching, the same file is revised for the current learner and material, receives the teaching date.
 - The learner may select any Concept. A prerequisite may be explained or recommended, but it does not redirect or block the selection. Selecting a `skipped` Concept changes it to `in_process` only when teaching starts.
 - A Chapter selection resumes an `in_process` Concept in that Chapter. If more than one exists, the learner chooses which to resume. Otherwise, it selects the earliest Book-order Concept that is neither fluent nor skipped. If none exists, it offers review or another choice without starting automatically.
 - After each completed Concept cycle, the learner may continue the Chapter, choose another Chapter or Concept, or stop. Each completed cycle gets a separate log entry, including when several cycles share a date. An interrupted cycle remains `in_process` and does not receive a completed-cycle log entry.
@@ -66,7 +66,7 @@ Remove `plan.md`, the persistent Target, and the mandatory prerequisite Path fro
 
 - `/study-plus` remains the owner of graph approval, Concept states, and cycle logs. `/study` owns teaching content and lecture-writing standards.
 - The upper layer passes the approved graph, necessary supplied material, and per-file destinations to `/study`. Direct `/study` remains independent and does not search for or read a graph.
-- Store drafts at the same destinations as Lectures. Distinguish them with `status: draft` and the absence of a teaching date. Convert them to dated Lectures during actual teaching.
+- Store drafts at the same destinations as Lectures. Distinguish them by the absence of a teaching date. Convert them to dated Lectures during actual teaching.
 - Generate work by Chapter and keep each agent's file set disjoint. The coordinating agent validates results and handles missing work.
 - Remove the active Target and Path behavior. Keep Book order and prerequisite order as separate concepts. Prerequisites inform optional advice but never restrict a learner's selection.
 - Define a Concept cycle as recall, teaching, assessment, teach-back, and recording for one Concept. Write one log entry after a completed cycle. Keep the existing per-Concept state model.

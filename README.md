@@ -177,7 +177,7 @@ Drafts count as preparation, not learning. Every lecture follows the `study` ski
 
 Later sessions read the tracker files first. You pick a Chapter or a Concept, and it names that Concept, its state, and the state of its prerequisites in one line. Nothing forces a prerequisite order. An open prerequisite never blocks a concept: the guide explains or recommends it, and the choice stays yours.
 
-The HTML book refreshes after each lecture batch and each lesson, with one page per Section and a draft label where no lecture exists yet. Section numbers come from the graph, so a missing lecture leaves no gap. The previous copy stays as `book.html.bak`. The book page is not a command.
+The HTML book refreshes after each lecture batch and each lesson, with one page per Section and a draft label on a lecture that has no teaching date. Section numbers come from the graph, so a missing lecture leaves no gap. The previous copy stays as `book.html.bak`. The book page is not a command.
 
 ### What each one leaves behind
 

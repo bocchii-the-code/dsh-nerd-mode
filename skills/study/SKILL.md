@@ -13,7 +13,7 @@ The upper layer selects the path for multiple independent concepts. Follow that 
 
 A quick-path request is one complete answer with no Course record. Write the lecture in chat and save no file unless the learner names a path, then follow the lecture contract at `references/lecture.md`.
 
-When the host has a subagent tool, dispatch one lecture agent from `references/agents/lecture.md`. Start the prompt with the header in `references/dispatch-header.md`, give it the concept's rows, the brief, the supplied material, and one destination per concept the learner names. Dispatch no figure agent and no proofread agent. Draw any figure yourself, following this skill's figure rules. Without a subagent tool, write the lecture yourself.
+When the host has a subagent tool, dispatch one lecture agent from `references/agents/lecture.md`. Start the prompt with the header in `references/dispatch-header.md`, give it the concept's rows, the brief, the supplied material, and one destination per concept the learner names. When the learner names no path, the prompt names no destination and asks for the finished lecture text in place of a file. Print that text in chat and save nothing. Dispatch no figure agent and no proofread agent. Draw any figure yourself, following this skill's figure rules. Without a subagent tool, write the lecture yourself.
 
 ## Teach accurately
 
@@ -59,7 +59,7 @@ For `advanced`:
 
 Accuracy rules outrank the level. No level removes a symbol definition, a justification for a derivation step, a stated assumption or approximation, or a bound. No level adds filler, repeated explanation, or a section the concept does not need. The level affects the lecture only.
 
-For a one-off request with no graph, derive the level from the brief the upper layer supplies and from the request and the supplied material. A brief from an upper layer is final: never ask again for a goal or a background it leaves out. A bare topic, or "I want to learn X", states no goal. When no brief arrives and neither the request nor the supplied material states a goal or a background, ask one combined question before teaching: what the learner wants to reach and whether they have met the topic before. State the derived level in one line, then teach. Write no file.
+For a one-off request with no graph, derive the level from the brief the upper layer supplies and from the request and the supplied material. A brief from an upper layer is final: never ask again for a goal or a background it leaves out. A bare topic, or "I want to learn X", states no goal. When no brief arrives and neither the request nor the supplied material states a goal or a background, ask one combined question before teaching: what the learner wants to reach and whether they have met the topic before. State the derived level in one line, then teach. Save no file unless the learner names a path.
 
 ## Format the answer
 

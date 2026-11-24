@@ -80,7 +80,7 @@ The level never changes the Recall Session, the skipped-prerequisite recap, the 
 
 `study` treats the brief as context for writing. It never reads `graph.md` or any other tracker file. The one-way dependency in `docs/adr/0008` and the current split of file ownership stay unchanged.
 
-For a one-off `study` request with no graph, derive the level from the request and supplied material. If neither states a goal or a background, ask one combined question before teaching: what the learner wants to reach, and whether they have met the topic before. State the derived level in one line, then teach. Write no file.
+For a one-off `study` request with no graph, derive the level from the request and supplied material. If neither states a goal or a background, ask one combined question before teaching: what the learner wants to reach, and whether they have met the topic before. State the derived level in one line, then teach. Save a file only when the learner names a path.
 
 ### Override
 

@@ -1409,15 +1409,16 @@ window.__ModuleLoader__.load({
       const fields = lectureFrontmatter(lines);
       const heading = lines.find((line) => /^#\s+\S/.test(line));
       const status = fields !== null && fields.status !== undefined ? fields.status : null;
-      const date = fields !== null && /^\d{4}-\d{2}-\d{2}$/.test(fields.date ?? '') ? fields.date : null;
-      // A missing date marks prepared material. The legacy `status: draft` is
-      // accepted only without a date, and any other status is malformed.
-      const valid = fields !== null && (status === null || (status === 'draft' && date === null));
+      const rawDate = fields === null ? '' : (fields.date ?? '');
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null;
+      // No date means prepared. The legacy marker is accepted only without one.
+      const prepared = rawDate === '';
+      const valid = fields !== null && (status === null || (status === 'draft' && prepared));
       return {
         title: heading === undefined ? slug : heading.replace(/^#\s+/, '').trim(),
         concept: valid && /^\d+$/.test(fields.concept ?? '') ? Number(fields.concept) : null,
         date: valid ? date : null,
-        draft: valid && date === null,
+        draft: valid && prepared,
       };
     }
 

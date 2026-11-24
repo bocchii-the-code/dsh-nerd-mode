@@ -209,13 +209,11 @@ function parseLecture(file) {
   if (/^---\r?\n(?:[A-Za-z][\w-]*:.*\r?\n)+---(?:\r?\n|$)/m.test(text.slice(frontmatter[0].length))) {
     throw new Error(`${filename}: contains a second frontmatter block.`);
   }
-  // The date alone says whether the material is taught. `status: draft` is the
-  // legacy marker for prepared material: accepted for one release, refused from
-  // 0.8.0. An empty date counts as absent, so `date:` alone marks prepared.
+  // The date alone says taught. The legacy status marker stays one release.
   const status = fields.get('status');
   const date = fields.get('date');
   if (status !== undefined && status !== 'draft') {
-    throw new Error(`${filename}: frontmatter status is not part of the lecture format. Remove the status line; a missing date marks prepared material.`);
+    throw new Error(`${filename}: frontmatter status is not part of the lecture format. Remove the status line. A missing date marks prepared material.`);
   }
   if (status === 'draft' && date) {
     throw new Error(`${filename}: a prepared lecture carries no teaching date. Remove the date or the status line.`);
@@ -230,8 +228,7 @@ function parseLecture(file) {
   return {
     filename,
     concept: Number(conceptText),
-    // Derived from the date and never read from the file, so the page data
-    // keeps its field name without the format carrying a status.
+    // Derived from the date, so the page keeps its field name without the format.
     status: date ? 'lecture' : 'draft',
     title,
     display: titleCase(title),
