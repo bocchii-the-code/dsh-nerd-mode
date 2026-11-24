@@ -275,7 +275,7 @@ Preparation splits into six roles. Each role has one file. `study` owns the lect
 | `study-proofread` | Once per Chapter batch | the same lecture files | mechanical fixes made, judgment calls |
 | `study-consistency` | Once per Book, after proofreading | nothing | whole-Book defects |
 
-The research, graph, and consistency role files sit under this skill's `references/agents/`. The lecture, figure, and proofread role files sit under `study`'s `references/agents/`, beside the contract the children read.
+The research, graph, and consistency role files sit under this skill's `references/agents/`. The figure and proofread role files sit under `study`'s `references/agents/`. The lecture role file sits there too and also holds the lecture contract, so one file carries the role and the rules a lecture child follows.
 
 The skill's base directory appears on the host's line that names it for this skill content. A role file in `study` resolves from `study`'s base directory, so read that skill's own line before you copy a path. Before you copy a role file into a dispatch prompt, replace every `${CLAUDE_SKILL_DIR}` with the base directory of the skill that owns the file, so the dispatched agent receives a real path and never the token. When no such line appears, the directory that holds the owning `SKILL.md` is the base. Never resolve a role file or the lecture contract from the workspace: an installed plugin does not sit in the workspace.
 
