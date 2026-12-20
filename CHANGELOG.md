@@ -2,6 +2,56 @@
 
 Every npm release of `dsh-nerd-mode` gets an entry here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/), newest first.
 
+## [0.7.0] - 2026-12-21
+
+### Added
+
+- One Book brief in `graph.md`: one term per concept, one symbol per quantity, each Chapter's outcome, and every concept's prerequisite row. Every Chapter receives it verbatim, so parallel Chapters share one vocabulary.
+- A quick path. The opening question's path item chooses one complete answer or a Course. The first loads `study` alone, writes in chat, saves only at a path the learner names, and dispatches one lecture agent.
+- `skills/study/references/paragraph-types.md`: six teaching paragraph types, each with one model paragraph on next-token prediction. The lecture role reads it before the first teaching paragraph, so a paragraph states the reason, the instance, the refutation, or the bound its neighbours need.
+- A seventh checklist section, Depth. It gives each teaching paragraph a type and fails a paragraph that states a fact where the concept needed an argument. It judges a concept lecture and a Chapter batch, and skips a task answer.
+- An optional `humanizer` pass in the lecture role, restricted to its staging, closer, rhythm, and word-choice patterns.
+
+### Changed
+
+- The paragraph limit rises from sixty prose words to ninety. Three published texts put 29% to 45% of their paragraphs above sixty words, while all three stay under the four-sentence cap.
+- The deletion rule keeps one exception: a sentence that supplies a link the reader cannot infer is content, not decoration.
+- The evidence lecture `docs/examples/lecture-12-next-token-rewrite.md` follows the catalog. It now names a wrong answer, states where each claim stops, and hands off to the next step.
+- The checklist keeps seven sections. The first six judge a page, and Depth judges one paragraph.
+- The bundled `answer-me-with-html` CLI moves from 0.5.5 to 0.6.4, and the Book page follows its new toolbar and panel markup.
+- Lecture preparation moved to `study`. The lecture contract, the dispatch header, and the lecture, figure, and proofread roles live in `study`'s `SKILL.md`; `study-plus` reads them from the loaded skill and keeps research, the graph, and the consistency review.
+- The `study-draft` role is now `study-lecture`, named for the artifact it writes.
+- A lecture file carries the concept number and a teaching date when taught, and no date while it is prepared. The Book labels an untaught lecture from the missing date.
+
+### Fixed
+
+- The browser client registers under the package name `dsh-nerd-mode`, so the host loads it again.
+
+### Removed
+
+- The `status` field in lecture frontmatter. New writes omit it. **Deprecated:** the parser accepts `status: draft` with no date through 0.7.x and refuses it from 0.8.0. It already refuses that marker beside a teaching date and refuses any other status value.
+
+## [0.6.1] - 2026-11-20
+
+### Added
+
+- Six preparation roles (research, graph, draft, figure, proofread, consistency), each with a role file and one shared dispatch header.
+- One `sources.md` source note per Course, written before the graph.
+- A figure request for each figure a draft needs, and a figure role that draws every request.
+- Proofreading that fixes typos, punctuation, term spelling, and format in place.
+- A whole-Book consistency review that reports defects with file and line and writes nothing.
+- Four fallbacks: no subagent tool, a failed agent, an agent without write access, and an occupied destination.
+- Cost guards: no research on a Course that already has `graph.md`, no research on a graph change, and no draft agent for a Chapter with no missing draft.
+
+### Changed
+
+- A draft no longer draws the chapter figure. It emits a figure request, and the figure role draws every figure after the draft batch.
+- The draft contract moved to `skills/study/references/draft.md`, and `study/SKILL.md` points there.
+
+### Fixed
+
+- The GitHub update check reads `github.com/<repo>/raw/<ref>`. `HEAD` now follows the default branch, so the block no longer offers a version that `pnpm add` cannot install.
+
 ## [0.6.0] - 2026-11-20
 
 ### Added

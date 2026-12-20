@@ -1,6 +1,6 @@
 {
   "name": "dsh-nerd-mode",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A study switch and study skills for DeepSeek Harness.",
   "license": "MIT",
   "type": "module",
@@ -22,6 +22,7 @@
     "lib",
     "client.js",
     "assets",
+    "!assets/nerd-mode-promo.mp4",
     "cordis.patch.yml",
     "skills",
     "README.md",

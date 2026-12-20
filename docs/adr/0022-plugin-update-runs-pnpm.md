@@ -4,7 +4,7 @@ Status: accepted. Supersedes [0020](0020-plugin-update-button-uses-market-api.md
 
 The About block reads the newest release from the npm registry and installs it by running `pnpm add dsh-nerd-mode@<version> --save-exact` in the profile. DSH Market is no longer required for updates.
 
-The same block updates a GitHub install. It reads `package.json` from the tracked ref of the official repository at `raw.githubusercontent.com` (`HEAD` when the spec names no ref), compares versions, and re-resolves the spec with `pnpm add <spec>`. A commit, a tag, or a `semver:` range counts as pinned and is never moved. A spec that names another repository is not checked.
+The same block updates a GitHub install. It reads `package.json` from the tracked ref of the official repository at `github.com/<repo>/raw/<ref>`, and reads `HEAD` when the spec names no ref. `github.com` resolves `HEAD` to the default branch, which is the commit `pnpm add <spec>` installs. `raw.githubusercontent.com` can resolve `HEAD` to the last pushed branch instead, so the check could offer a version the install cannot reach. The block compares versions, then re-resolves the spec with `pnpm add <spec>`. A commit, a tag, or a `semver:` range counts as pinned and is never moved. A spec that names another repository is not checked.
 
 Both channels are checked for every install that can update. The higher version wins even when it lives in the other channel, and the install switches the profile spec: an npm copy that finds a newer GitHub build runs `pnpm add github:<official>`, and a GitHub copy that finds a newer npm release runs `pnpm add dsh-nerd-mode@<version> --save-exact`. On a tie the installed channel stays, so nothing moves for nothing. The confirmation names the channel.
 

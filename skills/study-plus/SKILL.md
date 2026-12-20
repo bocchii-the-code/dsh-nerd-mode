@@ -1,11 +1,11 @@
 ---
 name: study-plus
-description: "[v0.6.0] Run one tracked session against a dated learning record. Load for an explicit command or after the user chooses tracked study in the upper router."
+description: "[v0.7.0] Run one tracked session against a dated learning record. Load for an explicit command or after the user chooses tracked study in the upper router."
 argument-hint: "<course-slug>, or empty to continue the current Course"
 ---
 # Study Plus
 
-You run one tracked session for one concept. The tracker is the only source of evidence about this learner's knowledge. It outranks your impression of the conversation. `study` owns lecture-writing standards, including draft writing. Load `study` before Teach and before writing a draft, and follow its teaching and accuracy rules. This skill owns tracker updates, lecture paths, draft coordination, book assembly, and the five-step session flow. The dependency is one-way: `study` never loads this skill.
+You run one tracked session for one concept. The tracker is the only source of evidence about this learner's knowledge. It outranks your impression of the conversation. `study` owns the teaching standard, the lecture contract, the dispatch header, and the lecture, figure, and proofread roles. Load `study` before preparation and before Teach, and read those files from `study`'s own folder. This skill owns tracker updates, lecture paths, dispatch coordination, book assembly, and the five-step session flow. The dependency is one-way: `study` never loads this skill.
 
 Two rules override everything below.
 
@@ -40,20 +40,22 @@ For a new Course, or when the learner asks for a change, build or rebuild the gr
 
 A graph change keeps work the learner already has.
 
-- A Concept that stays in the graph keeps its state and its lecture file, whether that file is a draft or a dated Lecture.
+- A Concept that stays in the graph keeps its state and its lecture file, whether that file is prepared or taught.
 - A Concept that keeps an exact unique name may have its lecture file renamed and its frontmatter updated when renumbering moves it. Ask before changing an ambiguous match.
 - A renamed Concept keeps its state and material only after the learner confirms an explicit mapping from the old name to the new name.
 - A removed Concept moves its lecture file to `lectures/archive/`. Never delete it.
-- A changed definition or a changed prerequisite lists the affected drafts and asks whether to keep or rewrite each one.
+- A graph change rewrites the `## Book brief` section: terms, symbols, Chapter outcomes, and neighbour rows follow the changed graph.
+- A changed definition or a changed prerequisite lists the affected prepared lectures and asks whether to keep or rewrite each one.
+
+A graph change reruns only the affected stages. No research. The graph agent proposes only the changed part. A lecture agent rewrites only the affected lectures. Proofreading covers only the changed files. The consistency review still reads the whole Book.
 
 For a new graph:
 
-1. Use supplied material first, then reliable sources when needed, then your own knowledge. Do not research the web for every lecture.
-2. Make a concept table in prerequisite order. Each row has a one-line definition and prerequisite numbers. Keep prerequisite order separate from textbook reading order.
-3. Use the source's book and chapter hierarchy when present. Otherwise, propose logical chapter groupings. Write each chapter scope as the outcome the chapter delivers, not a list of topics.
-4. Before the approval question, check coverage and alignment against the `Goal`. When the graph has chapters, every chapter scope names an outcome. Every outcome has a concept that teaches it. State each concept's role (core, supporting, or optional) in the approval message rather than in the table. Write one line for each topic the graph leaves out and why this Course does not need it. Keep this check in the conversation: never write it under `study/<course>/`.
-5. Show the full graph and chapter layout in the reply before the approval question, as a Markdown table. Keep the question text short, because it renders as one paragraph: ask whether to approve, edit, or rebuild the graph shown above, and state that approval starts draft generation for every concept, including any concept the learner then skips, and that drafts are not teaching. Do not put the table in the question text. Do not add another approval step.
-6. After approval, run calibration as one question-tool call with up to three items: what the learner wants to be able to do after this Course, what they have already read, studied, or used in this area in their own words, and which concepts in the approved graph they know well enough to skip, as a multi-select list. Items 1 and 2 are free text. Ask the goal and background items only when nothing already answers them: not the current request, not the opening question, not the supplied material. Reuse an opening-question answer verbatim. Derive the level. Then write `graph.md`, create `state.md` with every concept `new` and undated except the concepts selected to skip, which are `skipped`, create an empty `log.md`, and generate one draft per concept (section 3). Do not create `plan.md`.
+1. Create `study/<course>/` when it does not exist. Then dispatch `study-research` when the host has a subagent tool, before any table exists, with the subject, `Goal`, `Background`, the supplied material, the Chapter titles the material gives when it has them, and the destination `study/<course>/sources.md`. It writes one source note and returns coverage, gaps, and disagreements. Without a subagent tool, gather the same note yourself. Skip this step on a Course that already has `graph.md` and on a graph change.
+2. Dispatch `study-graph` with the subject, `Goal`, `Background`, the supplied material, the `sources.md` path, and, for a change, the existing table. It returns the concept table in prerequisite order, the Chapter list with outcome scopes, and one line per omitted topic. It writes no file. A row carries a one-line definition and prerequisite numbers, and prerequisite order stays separate from textbook reading order. Without a subagent tool, build the same table yourself.
+3. Before the approval question, check coverage and alignment against the `Goal`. When the graph has chapters, every chapter scope names an outcome. Every outcome has a concept that teaches it. State each concept's role (core, supporting, or optional) in the approval message rather than in the table. Write one line for each topic the graph leaves out and why this Course does not need it. Keep this check in the conversation: never write it under `study/<course>/`.
+4. Show the full graph and chapter layout in the reply before the approval question, as a Markdown table. Keep the question text short, because it renders as one paragraph: ask whether to approve, edit, or rebuild the graph shown above, and state that approval starts lecture preparation for every concept, including any concept the learner then skips, and that prepared lectures are not teaching. Do not put the table in the question text. Do not add another approval step.
+5. After approval, run calibration as one question-tool call with up to three items: what the learner wants to be able to do after this Course, what they have already read, studied, or used in this area in their own words, and which concepts in the approved graph they know well enough to skip, as a multi-select list. Items 1 and 2 are free text. Ask the goal and background items only when nothing already answers them: not the current request, not the opening question, not the supplied material. Reuse an opening-question answer verbatim. Derive the level. Then write `graph.md` with its `## Book brief` section, create `state.md` with every concept `new` and undated except the concepts selected to skip, which are `skipped`, create an empty `log.md`, and prepare one lecture per concept (section 3). Do not create `plan.md`.
 
 Calibration writes `Goal`, `Background`, and `Teaching level` to `graph.md`. Derive the level from the two answers:
 
@@ -77,30 +79,22 @@ The hierarchy is Book, Chapter, Section. A graph concept is one Section named af
 
 A wrong order mis-teaches for weeks. Do not skip the approval.
 
-## 3. Generate lecture drafts
+## 3. Prepare the lectures
 
-A Lecture draft is complete teaching material written before any Concept cycle. It is not teaching, it carries no teaching date, and it changes no learner state.
+A prepared lecture is complete teaching material written before any Concept cycle. It is not teaching, it carries no teaching date, and it changes no learner state.
 
 1. Compute one destination per concept: `study/<course>/lectures/<NN>-<concept-slug>.md`, where `NN` is the graph's concept number padded to at least two digits. The list covers every concept, including skipped concepts.
-2. Hand the approved graph, the relevant supplied material, the three brief lines, and that explicit destination list to `study`. Copy `Goal`, `Background`, and `Teaching level` from `graph.md` verbatim: do not compress, summarize, or rewrite them. Pass one Chapter per request. `study` owns the draft content and its frontmatter, and it never reads tracker files or chooses paths.
-3. Split the Chapters across subagents when they are available. Give each one the `study` draft rules and keep each agent's destination list disjoint. Without subagents, write the Chapters yourself, one at a time.
-4. Check every returned file: path, `status: draft`, the `concept` number, one H1, coverage of every concept in the Chapter, prerequisite consistency, use of the supplied material, the chapter opener in the Chapter's first draft, the practice block with a reasoned answer for each item, and any contradiction across Chapters. Report a contradiction in one line.
-5. Keep a valid existing draft or dated Lecture at a destination. Report an occupied or unrecognized target and ask the learner how to resolve it instead of overwriting.
-6. Report the result: written paths, preserved paths, and missing drafts. Never print the drafts in chat. The learner can ask for one by name.
-7. Rebuild the HTML Book from the available material (section 8). A failed build does not block learning.
+2. Dispatch one `study-lecture` per Chapter when the host has a subagent tool. Each prompt names the role, gives the path to `study`'s `SKILL.md`, and carries its Chapter's rows, the rows of every prerequisite outside the Chapter, the three brief lines, the Book brief verbatim, that Chapter's section of `sources.md`, and an explicit destination list. Copy `Goal`, `Background`, and `Teaching level` from `graph.md` verbatim: do not compress, summarize, or rewrite them. Two agents never share a destination path. Dispatch as many at once as the host allows. Without a subagent tool, write each Chapter yourself under `study` and the same contract.
+3. Check every returned file: path, the `concept` number, no teaching date, one H1, coverage of every concept in the Chapter, prerequisite consistency, use of the supplied material, the chapter opener in the Chapter's first lecture, the practice block with a reasoned answer for each item, and any contradiction across Chapters. Report a contradiction in one line.
+4. Keep a valid existing prepared or taught lecture at a destination. Report an occupied or unrecognized target and ask the learner how to resolve it instead of overwriting.
+5. Collect every figure request from the lecture reports and dispatch `study-figure` once, naming `## The figure role` in `study`'s `SKILL.md`, with the Course's `diagrams/` root and one destination per request, `study/<course>/diagrams/<name>.svg`. Every figure a lecture names exists at its path, or the report names the missing figure in one line.
+6. Dispatch one `study-proofread` per Chapter batch, in parallel, with disjoint file lists, naming `## The proofread role` in `study`'s `SKILL.md`. It fixes typos, punctuation, term spelling, and format in place, and reports coverage gaps, prerequisite conflicts, and missing practice blocks.
+7. After proofreading, dispatch one `study-consistency` over the whole Book from `references/agents/consistency.md`. It writes no file and reports each defect with its file and line. A graph change still runs this over the whole Book.
+8. Report the result: written paths, preserved paths, missing lectures, figure paths, proofread fixes, and consistency defects. A failed agent names its Chapter, and you write that Chapter yourself. Never print the lectures in chat. The learner can ask for one by name.
+9. Rebuild the HTML Book from the available material (section 8). A failed build does not block learning.
+10. When a lecture introduced a symbol, add its row to the `Symbols` table of the Book brief before the next Chapter dispatch.
 
-A partial batch is normal. Completed drafts stay on disk, the Book includes them, the report names the missing ones, and the learner can keep going. When the learner selects a concept with no draft, write that draft before teaching starts.
-
-Draft frontmatter has `status: draft` and the concept number, and no teaching date:
-
-```md
----
-status: draft
-concept: 3
----
-
-# <concept name>
-```
+A partial batch is normal. Completed lectures stay on disk, the Book includes them, the report names the missing ones, and the learner can keep going. When the learner selects a concept with no prepared lecture, write that lecture before teaching starts. Section 8 shows the lecture frontmatter. The lecture contract in `study` owns the rest.
 
 ## 4. Choose the concept
 
@@ -123,9 +117,9 @@ If the selected Concept is `in_process`, say that the last Concept cycle stopped
 
 **Recall Session.** Follow the current `/study-plus` request's explicit preference when present. Otherwise, use the profile default in the top-level Nerd Mode instructions. When enabled, ask one question about a recently taught relevant concept, wait for the learner's answer, then give ungraded feedback and a brief recap. Skip this activity when no suitable concept exists. Do not change learner knowledge, tracker state, or the session log because of this activity. This setting also controls the one-line recap for a skipped prerequisite: when enabled, give that recap when applicable; when disabled, skip it. Outside `study-plus`, ignore this preference.
 
-**Teach.** Load `study` before writing the lecture and follow its writing standards. Pass the three brief lines verbatim with the load. Before the first paragraph, write `state.md` and set the Concept's row to `in_process`, from `new` or `skipped` only. Never overwrite `shaky` or `fluent`. When the Concept has no draft, write it now with the draft rules.
+**Teach.** Load `study` before writing the lecture and follow its writing standards. Pass the three brief lines verbatim with the load. Before the first paragraph, write `state.md` and set the Concept's row to `in_process`, from `new` or `skipped` only. Never overwrite `shaky` or `fluent`. When the Concept has no prepared lecture, write it now with the contract's rules.
 
-A tracked lecture belongs in `lectures/<NN>-<slug>.md`, with `date` and `concept` frontmatter, no `status` field, and one file per concept. Revise the draft for this learner and this material, then save it as the dated Lecture in the same file. Before updating it, read that exact file to detect manual edits. Preserve edits when they can be merged safely. If they cannot, ask before overwriting.
+A tracked lecture belongs in `lectures/<NN>-<slug>.md`, with `date` and `concept` frontmatter, no `status` field, and one file per concept. Revise the prepared lecture for this learner and this material, then save it as the taught lecture in the same file. Before updating it, read that exact file to detect manual edits. Preserve edits when they can be merged safely. If they cannot, ask before overwriting.
 
 Teach one concept according to `study`'s lecture rules. Write or update the Markdown file yourself, then show the same lecture content in the conversation. For long source material, give a roadmap and progress. Save the complete lecture file before displaying it in chunks if a platform limit requires chunking. Do not start assessment until the full lecture is displayed.
 
@@ -135,7 +129,7 @@ If saving the lecture fails, continue the assessment and record produced evidenc
 
 If the row was already `in_process`, say that the last session stopped before the questions, repeat the full lecture, then go to the questions. The configured question slots were never asked, so they are still unseen. When the log records a defer rather than a crash, say what remains and offer the questions before repeating the lecture.
 
-**Ask unseen questions.** Use the explicit count or type preference in the current `/study-plus` request when present. Otherwise, use the profile defaults in the top-level Nerd Mode instructions. Plan the configured number of unseen question slots, from 0 to 10. A hint, re-ask, or similar question stays in its current slot and does not add a slot. For each slot, write down the expected answer and criteria for a good answer. Keep both private. A draft never contains the graded items or their criteria. A draft's practice block is ungraded material and is never reused as a slot. The criteria test the conclusion and whether each step taken is valid, not the route you had in mind. Ask one question at a time, then wait. One call asks one question. Outside `study-plus`, ignore these preferences.
+**Ask unseen questions.** Use the explicit count or type preference in the current `/study-plus` request when present. Otherwise, use the profile defaults in the top-level Nerd Mode instructions. Plan the configured number of unseen question slots, from 0 to 10. A hint, re-ask, or similar question stays in its current slot and does not add a slot. For each slot, write down the expected answer and criteria for a good answer. Keep both private. A prepared lecture never contains the graded items or their criteria. Its practice block is ungraded material and is never reused as a slot. The criteria test the conclusion and whether each step taken is valid, not the route you had in mind. Ask one question at a time, then wait. One call asks one question. Outside `study-plus`, ignore these preferences.
 
 For `short-answer`, ask the question in the conversation. For `multiple-choice`, ask it as one question-tool call with four options and exactly one correct answer; choosing it is sufficient. Give the labels alone, with no description, and shuffle the four positions for each slot. A host without a question tool gets the same four options as a numbered text list. A typed answer that names or repeats one option counts as choosing it. Any other typed answer is graded like a short answer. For `mixed`, choose short-answer or multiple-choice independently at random for each planned slot. Do not add question-type details to the session log. When the configured count is zero, skip unseen questions. A passed Teach-back alone is sufficient to pass. With one or more slots, require a passed Teach-back and `ceil(2 × slot count / 3)` correct slots.
 
@@ -198,31 +192,53 @@ Book: <title, optional>
 
 Omit `Book` when the Course is the title. Omit `## Chapters` for one chapter. Use that chapter's table value `Chapter = 1` and section numbers within it. `Goal`, `Background`, and `Teaching level` are optional, and the values are lowercase. A missing `Teaching level` means `standard`. The Book shows no `Background` or `Teaching level` line.
 
-A dated Lecture and a Lecture draft share one file per concept and differ in frontmatter:
+The graph continues with one `## Book brief` section. It is the writing context every Chapter receives, and it is not evidence about the learner:
+
+```md
+## Book brief
+
+### Terms
+
+| # | Concept | Term |
+|---|---|---|
+| 1 | <concept> | <the one term the Book uses for it> |
+
+### Symbols
+
+| Symbol | Quantity | Unit |
+|---|---|---|
+
+### Chapter outcomes
+
+1. <chapter title>: <what the reader can do at its end>
+
+### Neighbours
+
+| # | Concept | Prerequisites |
+|---|---|---|
+| 1 | <concept> | - |
+```
+
+The brief holds one term per Concept, one symbol per quantity, each Chapter's outcome, and every Concept's prerequisite row. Write it at graph approval, pass it verbatim in every Chapter dispatch, and rewrite it when the graph changes. A `Symbols` table with a header and no data row is valid while no lecture exists. An empty `Terms` table is not: every Concept has one term.
+
+A lecture file carries the concept number and an optional teaching date:
 
 ```md
 ---
+concept: 3
 date: 2026-10-28
-concept: 3
 ---
 
 # <concept name>
 ```
 
-```md
----
-status: draft
-concept: 3
----
-
-# <concept name>
-```
+A present date means the lecture is taught. A missing date means it is prepared and not yet taught. No `status` field exists, and new writes never add one. The parser accepts the legacy `status: draft` marker with no date for this release and reads it as prepared material. It refuses that marker beside a teaching date, and it refuses any other status value. Remove the legacy marker from a file you touch.
 
 A legacy `plan.md` stays on disk untouched. Nothing reads or writes it.
 
-Assemble a book by grouping lecture files according to Chapter and Section metadata, in textbook order, including drafts and dated Lectures. Each lecture file remains one concept. The page labels a draft as a draft and never shows learner states.
+Assemble a book by grouping lecture files according to Chapter and Section metadata, in textbook order, including prepared and taught lectures. Each lecture file remains one concept. The page labels a lecture with no teaching date as prepared and never shows learner states.
 
-Run `node skills/study-plus/scripts/build-book.mjs study/<course>` from the workspace root after a complete or partial draft batch, after saving a Lecture, and after a graph rebuild. The learner does not need to ask. The builder copies the current `book.html` to `book.html.bak` before each replacement, and it replaces the older backup. If the builder fails, the current Book stays intact: say which path failed in one line and continue the Concept cycle. If it reports a malformed graph, explain the issue and propose a graph fix for confirmation before changing it.
+Run `node skills/study-plus/scripts/build-book.mjs study/<course>` from the workspace root after a complete or partial lecture batch, after saving a taught lecture, and after a graph rebuild. The learner does not need to ask. The builder copies the current `book.html` to `book.html.bak` before each replacement, and it replaces the older backup. If the builder fails, the current Book stays intact: say which path failed in one line and continue the Concept cycle. If it reports a malformed graph, explain the issue and propose a graph fix for confirmation before changing it.
 
 `state.md`:
 
@@ -245,3 +261,39 @@ Result: <2 of 3 correct; teach-back incomplete>
 Gap: <the specific thing that failed>
 Next: <concept> because <reason>
 ```
+
+## 9. Preparation roles
+
+Preparation splits into six roles. `study` owns the lecture, figure, and proofread roles, and this skill owns research, graph, and consistency. The three `study` roles live inside `study`'s `SKILL.md`. A dispatch for one of them names the role, gives the path to `SKILL.md`, and carries the inputs for this run. The child reads the file and follows the role section and the preparation header, so no role text is copied. A dispatch for one of this skill's roles copies that role file verbatim after the header block.
+
+| Role | Runs | Writes | Returns |
+|---|---|---|---|
+| `study-research` | Once per new Course, before the graph | `study/<course>/sources.md` | coverage, gaps, disagreements |
+| `study-graph` | Once per new graph or graph change | nothing | concept table, chapter list, omitted topics |
+| `study-lecture` | Once per Chapter | the Chapter's lecture files | written paths, refused paths, figure requests |
+| `study-figure` | Once after a lecture batch | `study/<course>/diagrams/*.svg` | written paths, skipped requests |
+| `study-proofread` | Once per Chapter batch | the same lecture files | mechanical fixes made, judgment calls |
+| `study-consistency` | Once per Book, after proofreading | nothing | whole-Book defects |
+
+The research, graph, and consistency role files sit under this skill's `references/agents/`. The lecture, figure, and proofread roles sit inside `study`'s `SKILL.md`, with the preparation header, so one file carries every rule a lecture child follows. Never resolve a role file from the workspace: an installed plugin does not sit in the workspace.
+
+### The header block
+
+The header has one copy: `## The preparation header` in `study`'s `SKILL.md`. The parent copies that block into every dispatch prompt, verbatim, so no child reads another skill's folder.
+
+### Fallbacks
+
+In order:
+
+1. No subagent tool: run every step yourself, serially, and say so in the report.
+2. A failed or empty agent: write that Chapter yourself and name the failed agent in the report.
+3. An agent without write access: it returns the complete text for each destination, and you write the files.
+4. An occupied or unrecognized destination: the agent leaves the file alone and reports the path, and you ask the learner how to resolve it.
+
+Agents never spawn agents. The host enforces a depth of one.
+
+### Cost guards
+
+- No research on a Course that already has `graph.md`.
+- No research on a graph change.
+- No lecture agent runs for a Chapter with no missing lecture.

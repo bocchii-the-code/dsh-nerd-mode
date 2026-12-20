@@ -48,7 +48,7 @@ Requirements:
 - Never run two requests at once. Unmount aborts the open request.
 - The host reads the install source from `<profile>/package.json`. The client never guesses it.
 - Registry order is `registry.npmjs.org`, then `registry.npmmirror.com`. The body reports which one answered.
-- A GitHub install reads `https://raw.githubusercontent.com/<official repo>/<ref or HEAD>/package.json`.
+- A GitHub install reads `https://github.com/<official repo>/raw/<ref or HEAD>/package.json`. `HEAD` follows the default branch, which is the commit the install uses.
 - A GitHub ref that is a commit, a tag such as `v1.2.3`, or a `semver:` range is pinned. A pinned ref and a repository other than the official one skip the network.
 - A source that is not npm or GitHub skips the network entirely.
 - Both channels are checked for an npm or GitHub install. The higher version wins; a tie keeps the installed channel.

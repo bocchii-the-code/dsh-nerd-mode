@@ -28,6 +28,7 @@ A chat lesson ends when the answer arrives. Nothing checks that you understood i
 ## Contents
 
 - [Features](#features)
+- [Screens](#screens)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Two ways to learn](#two-ways-to-learn)
@@ -50,6 +51,17 @@ A chat lesson ends when the answer arrives. Nothing checks that you understood i
 - **Progress without opening a file.** The Study tab reads the Tracker for this conversation and shows one progress percentage, the previous, current, and next Section, the shaky Concepts, and the three most recent Concept cycles. It never writes.
 - **Lectures you can find again.** The Lectures tab keeps the course picker in the page header, lists only the courses that exist, and marks each lecture as a draft, a dated lecture, or an archived one. The archived lectures fold behind a count.
 - **Your study conversations in one place.** The Study Sessions panel in the left sidebar lists every conversation where Nerd Mode was switched on at least once, in three groups: In-depth, Quick, and Past. Each group folds from its heading, In-depth and Quick start open, Past starts closed, and a click opens that conversation.
+
+## Screens
+
+<p align="center">
+  <img src="assets/study-view.png" width="380" alt="The Study tab: one progress percentage, the previous, current, and next Section, the shaky Concepts, and the three most recent Concept cycles.">
+  <img src="assets/lectures-pane.png" width="380" alt="The Lectures pane: a Course picker, draft and dated lectures, and a folded archive with its count.">
+</p>
+
+<p align="center">
+  <img src="assets/study-sessions.png" width="720" alt="The Study Sessions page: In-depth, Quick, and Past groups, each with a count and rows that show the conversation title, workspace, and time.">
+</p>
 
 ## Install
 
@@ -117,7 +129,7 @@ The only files it writes are the ones you ask for: a lecture or artifact at the 
 
 A Course is organized as a Book of Chapters and Sections, with one concept per Section. A concept graph in prerequisite order groups the concepts into Chapters. The graph carries Chapter and Section columns, so one file records the reading order beside the prerequisite order.
 
-The Course has three tracker files at its root and one Markdown lecture per concept under `study/<course>/lectures/`. After you approve the graph, the guide prepares a complete draft for every concept, so a lesson starts without waiting. It builds an HTML book from the saved material.
+The Course has three tracker files at its root and one Markdown lecture per concept under `study/<course>/lectures/`. After you approve the graph, the guide prepares a complete lecture for every concept, so a lesson starts without waiting. It builds an HTML book from the saved material.
 
 Use it for a subject you will still be learning next month.
 
@@ -143,7 +155,7 @@ A Course is one folder under `study/`: one concept graph, one state file, one lo
   show the chapter list and the concept table together, then wait
   you approve, edit, or rebuild the graph
   you answer one calibration round: goal, background, and concepts to skip
-  write one complete draft per concept, skipped concepts included
+  write one complete lecture per concept, skipped concepts included
   teach each concept: recall (optional) → lecture → configured unseen questions → teach-back → dated record
 ```
 
@@ -165,7 +177,7 @@ Drafts count as preparation, not learning. Every lecture follows the `study` ski
 
 Later sessions read the tracker files first. You pick a Chapter or a Concept, and it names that Concept, its state, and the state of its prerequisites in one line. Nothing forces a prerequisite order. An open prerequisite never blocks a concept: the guide explains or recommends it, and the choice stays yours.
 
-The HTML book refreshes after each draft batch and each lesson, with one page per Section and a draft label where no lecture exists yet. Section numbers come from the graph, so a missing lecture leaves no gap. The previous copy stays as `book.html.bak`. The book page is not a command.
+The HTML book refreshes after each lecture batch and each lesson, with one page per Section and a draft label on a lecture that has no teaching date. Section numbers come from the graph, so a missing lecture leaves no gap. The previous copy stays as `book.html.bak`. The book page is not a command.
 
 ### What each one leaves behind
 
@@ -214,7 +226,7 @@ Change the defaults under Settings → Nerd Mode.
 
 A four-option question appears as a card with one correct choice. The guide asks a short-answer question in the conversation. Save applies to the next session, Cancel discards a draft, and Restore defaults returns to recall on, 3 questions, short answer. A preference stated inside one `/study-plus` request wins for that session only and does not update the profile.
 
-The About group at the bottom shows the installed version and the newer of the npm and official GitHub versions. Its button installs that version from its channel by running pnpm in the profile, then asks you to restart DSH. A pinned GitHub ref and a fork are not checked. A `link:` install is updated with git. The whole page follows the DSH interface language.
+The About group at the bottom shows the installed version and the newer of the npm and official GitHub versions. Its button installs that version from its channel by running pnpm in the profile, so it needs a pnpm profile, then asks you to restart DSH. An update can move the install to the other channel, and the confirmation names it. A pinned GitHub ref and a fork are not checked. A `link:` copy gets a note to update it with git, because the plugin never runs git. The whole page follows the DSH interface language.
 
 ## How it fits into dsh
 
@@ -227,6 +239,7 @@ package.json
 │     │     ├── session projection — on/off state, folded from the session log
 │     │     ├── prompt section — assets/section.md at order 550, while on
 │     │     ├── /nerd-mode — the switch
+│     │     ├── GET|POST /api/update — version check and a pnpm install
 │     │     └── GET /api/study-sessions — the read-only session index
 │     ├── study-plus-skills — skills/ as a filesystem skill provider
 │     └── goal packages — disabled
@@ -240,6 +253,8 @@ package.json
 **Settings** reach the model as a short defaults block appended to that section, only during a tracked session. They never change the tool set.
 
 **Session history** is a second, read-only store. `lib/study-sessions.js` scans the conversation logs in chunks, keys each file by its size and modification time, and writes `~/.dsh/study-sessions-index.json`, which sits outside every workspace. The panel reads it through one route that answers only GET, refuses a request with no session cookie (401) and a foreign host or origin (403).
+
+**Updates** run from a second route. `GET` reads the profile manifest and asks npm and the official GitHub repository for their newest version, then keeps the higher one. `POST` runs `pnpm add` in the profile with a fixed argument list, accepts only a plain `major.minor.patch` npm version, and allows one run at a time. This route sits behind the same connection fence and is the plugin's only write path.
 
 **Patch scope** covers the whole profile. It loads `skills/` with a `!!js` expression, so review patch changes as host-process code. It also disables the three goal packages, because the built-in goal tool turns one study answer into an auto-continuing run.
 
@@ -281,7 +296,7 @@ npm run check
 
 | Path | Holds |
 |---|---|
-| `lib/index.js` | plugin entry: projection, prompt section, command, session defaults, session index route |
+| `lib/index.js` | plugin entry: projection, prompt section, command, session defaults, session index and update routes |
 | `lib/fold.js` | the state fold and its constants |
 | `lib/study-sessions.js` | the session history scan and its index |
 | `client.js` | composer pill, Study and Lectures tabs, Study Sessions panel, Settings section |

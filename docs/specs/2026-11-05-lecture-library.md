@@ -2,7 +2,7 @@
 
 Status: resolved
 
-Superseded in part by `.scratch/course-folders/spec.md`: the panel lists the selected Course only, not every Course in the workspace.
+Superseded in part by [`2026-10-31-course-folders.md`](2026-10-31-course-folders.md): the panel lists the selected Course only, not every Course in the workspace.
 
 ## Problem Statement
 
@@ -48,7 +48,7 @@ Add a Lectures panel to the dock. The panel opens from a card on the dock's Star
 
 **Reads.** All reads go through the workspace file remote, so the browser half needs no Node file access. The panel lists `study/`, keeps directories as topics, then lists `study/<topic>/lectures/` and `study/<topic>/lectures/archive/`. It reads each lecture file once and parses only its leading frontmatter block. A missing `study/` folder or a missing `lectures/` folder is an empty result, not a failure. Any other read error becomes one visible line.
 
-**Entry shape.** An entry carries the Concept number from the filename prefix, the topic slug, the title from the first level-one heading, the frontmatter `concept` value when present, and one state: draft when the frontmatter says `status: draft`, taught when the frontmatter carries a date, archived when the file sits in the archive folder. A file with unparsable frontmatter keeps its number and title and shows no state. The title falls back to the filename slug when the file has no heading.
+**Entry shape.** An entry carries the Concept number from the filename prefix, the topic slug, the title from the first level-one heading, the frontmatter `concept` value when present, and one state: draft when the frontmatter carries no teaching date, taught when it carries one, archived when the file sits in the archive folder. A file with unparsable frontmatter keeps its number and title and shows no state. The title falls back to the filename slug when the file has no heading.
 
 **Ordering.** Topics sort by name. Lectures sort by Concept number, ascending. Archived lectures keep their own order inside the folded group. A lecture never appears twice.
 
