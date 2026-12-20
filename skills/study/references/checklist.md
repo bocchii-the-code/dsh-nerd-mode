@@ -1,6 +1,6 @@
 # Revision checklist
 
-Answer each line yes or no against one lecture or one Chapter batch. A no is a defect. Report it with its file and line.
+Answer each line yes or no against one lecture or one Chapter batch. A no is a defect. Report it with its file and line. The six sections below judge a page. The seventh, Depth, judges one paragraph against `paragraph-types.md`, and it skips a task answer.
 
 ## Motivation
 
@@ -20,7 +20,7 @@ Answer each line yes or no against one lecture or one Chapter batch. A no is a d
 ## Structure
 
 - [ ] Does every explanatory heading state a claim?
-- [ ] Does every paragraph stay within four sentences and sixty prose words?
+- [ ] Does every paragraph stay within four sentences and ninety prose words?
 - [ ] Does every symbol that first appears in a display formula have its definition directly below that formula, in reading order?
 - [ ] Do parallel list items carry a bold lead-in?
 - [ ] Does every table compare three or more items and state its point above?
@@ -47,3 +47,15 @@ Answer each line yes or no against one lecture or one Chapter batch. A no is a d
 - [ ] Does every action sit in a verb?
 - [ ] Do the subject and the verb stay close?
 - [ ] Does any paragraph restate the one before it?
+
+## Depth
+
+Answer these against a concept lecture or a Chapter batch, not a task answer. Give each teaching paragraph one type from `paragraph-types.md`, then check that it supplies what its type owes.
+
+- [ ] Does every teaching paragraph match one of the six types in `paragraph-types.md`?
+- [ ] Does the paragraph that introduces a definition name the failure the idea prevents?
+- [ ] Does every paragraph that describes a mechanism give the order of its moves and the job of each one?
+- [ ] Does every abstract form have one worked instance directly after it, with each part mapped to a part of the case?
+- [ ] Does every load-bearing claim have the wrong answer named before the reader builds on the right one?
+- [ ] Does every bound, assumption, or range of validity appear as the condition under which the claim fails?
+- [ ] Does every section close with the state the next step starts from?

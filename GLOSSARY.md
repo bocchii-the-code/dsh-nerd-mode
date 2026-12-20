@@ -177,6 +177,14 @@ _Avoid_: body text, main content
 The read-only list of saved lecture copies for one Course. It exists to find teaching material. It is not a Book, not a Tracker, and not evidence that a Concept was taught.
 _Avoid_: notes panel, docs browser, file manager
 
+**Paragraph type**:
+One of six jobs a teaching paragraph does: name a failure the idea prevents, give the order of a mechanism, apply an abstract form to one instance, kill a wrong answer, state where a claim stops, or hand off to the next step. A paragraph that fits no type states a fact and stops, so it owes its neighbours a reason, an instance, or a limit. It is a writing aid, not a section of a lecture, and a section need not contain all six.
+_Avoid_: paragraph template, section type, writing mode
+
+**Depth**:
+The seventh section of the revision checklist. It gives each teaching paragraph one type and reports a paragraph that states a fact where the concept needed an argument. It judges one concept lecture or one Chapter batch, and it skips a task answer. It is not a grade and changes no learner state.
+_Avoid_: quality score, readability score, rubric
+
 **Figure**:
 One SVG image that shows one idea, used in a lesson or lecture.
 _Avoid_: chart, picture

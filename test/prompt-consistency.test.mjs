@@ -151,7 +151,7 @@ test('the lecture standard keeps the visual and concrete rules', () => {
 // The lecture format grammar, one anchor per rule sentence. A rule deleted
 // from the skill fails here. The example's own shape is checked separately.
 const FORMAT_RULES = [
-  ['the paragraph floor', /Keep a teaching paragraph to four sentences and sixty prose words or fewer/],
+  ['the paragraph floor', /Keep a teaching paragraph to four sentences and ninety prose words or fewer/],
   ['the one-sentence exception', /A one-sentence paragraph is allowed only for a transition, a definition, a step label, or a caveat line/],
   ['the merged opener', /the Chapter opener and the section opener are one block/],
   ['the step-order drop', /It drops the step-order list when the Chapter part already gave the order/],
@@ -290,7 +290,7 @@ test('the example lecture follows the format', () => {
     const sentences = sentencesIn(joined).length
     const words = wordsIn(joined)
     assert.ok(sentences <= 4, `the example lecture has a paragraph of ${sentences} sentences: ${block[0].slice(0, 60)}`)
-    assert.ok(words <= 60, `the example lecture has a paragraph of ${words} words: ${block[0].slice(0, 60)}`)
+    assert.ok(words <= 90, `the example lecture has a paragraph of ${words} words: ${block[0].slice(0, 60)}`)
   }
 
   for (const line of lines) {
@@ -344,18 +344,40 @@ test('the header and the contract have one copy', () => {
   assert.deepEqual(files.filter((path) => path.endsWith('/dispatch-header.md')), [])
 })
 
-// The checklist turns the six dimensions into questions a checker can answer.
-const CHECKLIST_SECTIONS = ['Motivation', 'Disclosure', 'Structure', 'Precision', 'Counterfactual', 'Prose']
+// The checklist turns the six dimensions into questions a checker can answer,
+// plus a seventh section, Depth, that judges one paragraph.
+const CHECKLIST_SECTIONS = ['Motivation', 'Disclosure', 'Structure', 'Precision', 'Counterfactual', 'Prose', 'Depth']
 
-test('the checklist keeps six dimensions with questions under each', () => {
+test('the checklist keeps seven sections with questions under each', () => {
   const checklist = read('skills/study/references/checklist.md')
   const headings = [...checklist.matchAll(/^## (.+)$/gm)].map((match) => match[1])
-  assert.deepEqual(headings, CHECKLIST_SECTIONS, 'the checklist keeps the six dimensions in order')
+  assert.deepEqual(headings, CHECKLIST_SECTIONS, 'the checklist keeps its seven sections in order')
   for (const section of checklist.split(/^## /m).slice(1)) {
     const lines = section.split('\n').filter((line) => line.startsWith('- [ ]'))
     assert.ok(lines.length >= 3, `${section.split('\n')[0]} carries at least three questions`)
     for (const line of lines) assert.match(line, /\?$/, `every checklist line asks a question: ${line}`)
   }
+})
+
+// The paragraph catalog is the only place the six types are named, so a role
+// that stops pointing at it would leave the writer without them.
+test('the paragraph catalog exists and the lecture role points at it', () => {
+  const catalog = read('skills/study/references/paragraph-types.md')
+  const headings = [...catalog.matchAll(/^## (.+)$/gm)].map((match) => match[1])
+  assert.deepEqual(headings, [
+    'Why it exists',
+    'How it works',
+    'One worked instance',
+    'The wrong answer it kills',
+    'Where it stops',
+    'How it hands off',
+    'What to do with a paragraph that fits no type',
+  ])
+  for (const section of catalog.split(/^## /m).slice(1, 7)) {
+    assert.match(section, /^Use it /m, `${section.split('\n')[0]} says when to use it`)
+    assert.match(section, /^It supplies /m, `${section.split('\n')[0]} says what it supplies`)
+  }
+  assert.match(read('skills/study/SKILL.md'), /references\/paragraph-types\.md/)
 })
 
 test('the path item lists only Courses that exist', () => {

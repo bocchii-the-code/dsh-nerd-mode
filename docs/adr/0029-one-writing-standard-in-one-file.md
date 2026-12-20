@@ -1,6 +1,6 @@
 # One writing standard in one file, with a revision checklist
 
-Status: accepted, 2026-11-24. Amends [ADR 0028](0028-study-owns-lecture-preparation.md).
+Status: accepted, 2026-11-24. Amends [ADR 0028](0028-study-owns-lecture-preparation.md). Amended by [ADR 0030](0030-paragraph-types-and-the-ninety-word-cap.md), which adds a second file under `references/` and raises the paragraph limit.
 
 Lecture preparation read two documents. The writing standard sat in `study/SKILL.md`, and the role contract sat in a sibling file that the parent pasted into the prompt. Two copies of the same rules lived for the length of a run, and only the copy on disk got edited later. The standard also stopped at mechanics. Nothing asked the writer to name the wrong answer the reader brings, and nothing checked prose after it was written.
 

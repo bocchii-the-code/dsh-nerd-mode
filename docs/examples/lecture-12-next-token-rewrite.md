@@ -30,7 +30,9 @@ front: "The cat sat on the"   back: mat
 front: ""                     back: The        (the first token has an empty prefix)
 ```
 
-Training does one thing: lower the penalty on the backs of all the cards at once. The model never sees a whole document as one object, so the only signal it gets is the penalty at each filled card.
+Training does one thing: lower the penalty on the backs of all the cards at once. The model never sees a whole document as one object, so the only signal it gets is the penalty at each filled card. That is why a single pass over a text yields one training signal per position rather than one per document.
+
+A common guess is that the model predicts a whole sentence and receives one grade for it. Run both pictures on the same four tokens and the guess fails at a measurable place: a sentence grade weights "The" and "sat" alike regardless of how surprising each was, while a per-position average lets the cheap and expensive guesses cancel. The two pictures disagree on which tokens the model works hardest to fix, and only the second matches what the trainer reports.
 
 The deck analogy breaks in one place. Real flashcards are independent questions. These cards all come from running sentences, and one shared model answers all of them.
 
@@ -57,7 +59,7 @@ $$
 
 In plain English: the probability of the text is the probability you gave the first word, times the probability you gave the second word given the first, and so on to the end.
 
-The chain rule of probability makes this factorization legitimate. It is also how the architecture is built.
+The chain rule of probability makes this factorization legitimate. It is also how the architecture is built: the model has no object that represents a whole text, so it wires together one conditional per position and multiplies them, and that product is the whole-text probability by construction rather than by approximation. A model that scored only whole texts would need a separate distribution per length, and nothing learned at one length would reach another.
 
 So the one-step objective is not a weaker stand-in for modeling whole texts. By construction, it is a factorization of the whole-text model, and every position contributes its own training card.
 
@@ -114,9 +116,9 @@ $$
 f_{S}(\theta) = \frac{0.5108 + 1.2040 + 0.6931 + 0.2231}{4} = 0.6578 \ \text{nats per token}
 $$
 
-Two readings. Position 4 is the confident guess: $\langle$EOS$\rangle$ after a complete sentence, probability 0.8, cost 0.2231 nats.
+Two readings. Position 4 is the confident guess: $\langle$EOS$\rangle$ after a complete sentence, probability 0.8, cost 0.2231 nats. Position 2 is the shaky guess: probability 0.3 on "cat", cost 1.2040 nats.
 
-Position 2 is the shaky guess: probability 0.3 on "cat", cost 1.2040 nats, about 5.4 times more. The ratio is $-\log$ doing concept #10's work, because loss punishes small probability exponentially.
+The second position costs about 5.4 times more than the fourth. That ratio is not a detail of these four numbers: the loss is a negative logarithm, so a probability that halves adds a fixed $\ln 2$ rather than doubling the cost. A model can therefore cut this document's average by a large margin through one weak position, which is why the mean over positions is the number training watches.
 
 Every number is the log of a probability, so the average compares across positions, documents, and corpora. The unit cancels document length, so a four-token toy and a billion-token corpus report on one scale.
 
@@ -151,7 +153,7 @@ $$
 -\!\sum_v q(v)\,\log p(v) \;=\; \mathbb{H}\big(q, p(\cdot|C)\big) \;=\; 1.0896
 $$
 
-The left side groups individual NLLs. The middle is the cross-entropy definition from #11. Two bookkeeping routes reach one quantity: averaging card by card, or pooling by answer.
+The left side groups individual NLLs. The middle is the cross-entropy definition from #11. Two bookkeeping routes reach one quantity: averaging card by card, or pooling by answer. The equality holds because both routes weight each answer by how often it appears, so regrouping the terms cannot change the total.
 
 **What it implies.** Suppose the model matched the data frequencies exactly. The loss would stop at the entropy $\mathbb{H}(q) = 0.5623$.
 
@@ -175,7 +177,9 @@ For the graded document above, $f_S = 0.6578$ nats per token, so $\mathrm{PPL} =
 
 Uniform prediction over the whole toy vocabulary gives $p = 1/K$ per token, so PPL $= K$ exactly. Here that is 8, the sanity-check ceiling of random guessing.
 
-Sum versus mean: the product of probabilities shrinks with text length. The mean NLL and the PPL stay comparable across documents.
+Sum versus mean: the product of probabilities shrinks with text length. The mean NLL and the PPL stay comparable across documents, because each divides out the number of tokens that produced it.
+
+That comparability has a cost, which matters when you report a number from a paper. Neither the mean nor the PPL tells you how a single position behaved, and a model can lower its average while getting one frequent prefix badly wrong. Read the reported figure as a property of the corpus it was computed on, not of any one guess inside it.
 
 *Source: Lec2, "Perplexity (PPL)".*
 
@@ -225,11 +229,9 @@ You do not know what loss it would reach on text it never saw. Training loss and
 
 Two further cautions, stated precisely.
 
-First, during training the prefix is always true text, never the model's own earlier guesses. The model consumes its own output only at generation time.
+First, during training the prefix is always true text, never the model's own earlier guesses. The model consumes its own output only at generation time, and that difference is where the guarantee ends: a model can score well on true prefixes and still drift when it feeds on itself, because one wrong token becomes context for the next.
 
-A model can score well on true prefixes and still drift when it feeds on itself. At generation time the prefix contains the model's own output, so one wrong token becomes context for the next.
-
-Second, the floor $\mathbb{H}(q)$ is an average property of the data distribution. Text is not a die with fixed probabilities per prefix, so a perfect-model floor is a useful picture that no finite model attains.
+Second, the floor $\mathbb{H}(q)$ is an average property of the data distribution. Text is not a die with fixed probabilities per prefix, so a perfect-model floor is a useful picture that no finite model attains. Both cautions bound the claim in the same direction: the reported loss certifies the training text and nothing beyond it.
 
 ## Summary
 

@@ -32,14 +32,14 @@ When the host has a subagent tool, dispatch one lecture agent. Tell it to read t
 - State bounds and assumptions as verbal comparisons that name a number and a threshold. Explain each formula once in plain words without symbols.
 - Use “you” for the reader’s actions and “we” for shared work. Avoid generic “one” and passive wording when the reader acts. Correct misleading terminology at first use.
 - Justify each meaningful derivation step before showing it. Put one meaningful move on each display line, and split long equality chains where the object changes. Mark approximations and assumptions.
-- Put the action in the verb, and prefer verbs to abstract nouns. Open each paragraph with its claim, then support it. State each fact once. Number the moves when the concept takes more than one; the level may drop the numbers. Delete asides, announcements, restatements, and footnotes that only decorate.
-- Keep a teaching paragraph to four sentences and sixty prose words or fewer. A one-sentence paragraph is allowed only for a transition, a definition, a step label, or a caveat line. Count an inline math span as one word. Ask no question without an immediate answer. A prediction prompt whose answer follows in the next sentence is allowed, because committing to a guess improves later recall. A rhetorical question that never receives an answer is banned. Keep lecture questions sparse and purposeful.
+- Put the action in the verb, and prefer verbs to abstract nouns. Open each paragraph with its claim, then support it. State each fact once. Number the moves when the concept takes more than one; the level may drop the numbers. Delete asides, announcements, restatements, and footnotes that only decorate. A sentence that supplies a link the reader cannot infer is content, not decoration: keep it. Give each teaching paragraph one type from `references/paragraph-types.md`.
+- Keep a teaching paragraph to four sentences and ninety prose words or fewer. A one-sentence paragraph is allowed only for a transition, a definition, a step label, or a caveat line. Count an inline math span as one word. Ask no question without an immediate answer. A prediction prompt whose answer follows in the next sentence is allowed, because committing to a guess improves later recall. A rhetorical question that never receives an answer is banned. Keep lecture questions sparse and purposeful.
 - Name headings for the claim they settle or the question they answer. Number them only when useful. Cross-reference a section by its name and number, never with “as we saw earlier”. Keep one term per concept and one symbol per quantity across the whole book, and never reuse one letter for two quantities.
 - For a task, produce the requested usable artifact and explain the important steps. Do not expand it into a project or return an avoidable partial result.
 
 ## Write for the reader
 
-These six dimensions decide whether a reader can use a lecture. Each one states only the rules the standard above does not already state.
+These six dimensions decide whether a reader can use a lecture. Each one states only the rules the standard above does not already state. The seventh checklist section, Depth, judges one paragraph instead, and its rules are in `references/checklist.md`.
 
 ### Motivation
 
@@ -190,9 +190,11 @@ The Book labels a lecture from the missing date, so a prepared file and a taught
 
 - Cover the concept completely at the given level: the teaching explanation, its relationships, and useful examples.
 - Write the concept, not a summary of it. A reader who has the lecture and nothing else can perform the concept's outcome.
+- Read `references/paragraph-types.md` before the first teaching paragraph, and give every teaching paragraph one of its six types. When a lecture reads as correct but hard to follow, name the type the thin paragraphs owe.
 - Follow the Chapter's section order when the graph gives one.
 - Apply the level rules in this file at the given level. No level removes a symbol definition, a justification for a derivation step, a stated assumption or approximation, a bound, or a figure the concept needs.
-- Answer `references/checklist.md` against the finished lecture before you report.
+- Answer `references/checklist.md` against the finished lecture before you report. Answer its Depth section against a concept lecture or a Chapter batch only.
+- As an optional last pass, when the finished prose still reads machine-written, load the bundled `humanizer` skill and apply only its staging, closer, rhythm, and word-choice patterns. Skip its marketing and borrowed-authority patterns.
 
 ### The practice block
 
@@ -326,6 +328,6 @@ Never read or write `study/<course>/graph.md`, `state.md`, `log.md`, or `plan.md
 
 ## The writing check
 
-A writing check is a read-only pass over one lecture or one Chapter batch. It answers `references/checklist.md` and reports every failed line as `path:line - defect`. It writes nothing, fixes nothing, and changes no learner state.
+A writing check is a read-only pass over one lecture or one Chapter batch. It answers `references/checklist.md` and reports every failed line as `path:line - defect`. It writes nothing, fixes nothing, and changes no learner state. Its Depth section judges a concept lecture and a Chapter batch, and skips a task answer.
 
 Dispatch it on the quick path when the host has a subagent tool, and print its report before the lecture. A tracked session gains no such role: proofread answers the same checklist.
