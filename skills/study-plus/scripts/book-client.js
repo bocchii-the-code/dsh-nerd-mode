@@ -53,24 +53,23 @@
       'body { padding-top: var(--bk-bar); }',
       '.am-doc { max-width: 1440px; padding-top: 4px; }',
       '.am-doc > header { display: none !important; }',
-      '.am-doc-layout, .am-doc-layout--notoc { grid-template-columns: 232px minmax(0, 1fr) 208px !important; max-width: none !important; gap: 28px !important; align-items: start; }',
+      '.am-doc-layout, .am-doc-layout--notoc { display: grid !important; grid-template-columns: 232px minmax(0, 1fr) 208px !important; max-width: none !important; gap: 28px !important; align-items: start; }',
       '.am-toc { display: none !important; }',
-      '.am-toolbar { top: 10px !important; z-index: 30 !important; }',
-      '.bk-top { position: fixed; top: 0; left: 0; right: 0; height: var(--bk-bar); z-index: 25; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: var(--paper); border-bottom: 1px solid var(--line-2); }',
-      '.am-toolbar .am-btn { display: none !important; }',
-      '.am-panel-id, .am-comment-btn { display: none !important; }',
-      '.am-doc-body .am-panel { border: 0 !important; background: transparent !important; border-radius: 0 !important; padding: 0 !important; }',
-      '.am-doc-body .am-panel + .am-panel { margin-top: 0; }',
-      '.am-doc-body .am-panel-head { padding-bottom: 12px; margin-bottom: 20px; }',
-      '.am-doc-body .am-panel-head h2 { font-size: 24px; font-weight: 650; line-height: 1.3; }',
+      '.am-toolbar { position: static !important; margin-inline-start: auto; z-index: auto !important; flex-wrap: wrap; }',
+      // Copy source copies the whole book source and Copy as image renders the whole page: book-scale, not section-scale.
+      '.bk-top .am-toolbar [data-am="copy"], .bk-top .am-toolbar [data-am="copy-image"] { display: none !important; }',
+      '.bk-top { position: fixed; top: 0; left: 0; right: 0; min-height: 52px; z-index: 25; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding: 8px 24px; background: var(--paper); border-bottom: 1px solid var(--line-2); }',
+      '.am-doc-body .am-panel + .am-panel { margin-top: 18px; }',
+      '.am-doc-body .am-panel-head { min-height: 46px; }',
+      '.am-doc-body .am-panel-head h2 { padding: 10px 14px; font-size: 20px; font-weight: 650; line-height: 1.35; }',
+      '.am-doc-body .am-panel-body { padding: 20px 22px 24px; }',
       '.am-doc-body .am-md h3 { font-size: 18px; font-weight: 650; margin-top: 28px; }',
       '.am-doc-body .am-md h3:first-child { margin-top: 0; }',
       '.am-doc-body .am-md h4 { font-size: 16px; font-weight: 600; margin-top: 20px; }',
       // am's overflow-x:auto makes overflow-y auto too; a 1px overshoot draws scrollbar arrows on Windows.
       '.am-math-block { overflow-y: hidden; }',
-      '.bk-context { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 8px; font-size: 13px; }',
+      '.bk-context { display: block; min-width: 0; max-width: 46%; margin-inline-start: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 12px/1.4 var(--font-sans); color: var(--ink-3); }',
       '.bk-context-chapter { color: var(--ink-2); font-weight: 600; }',
-      '.bk-context-section { color: var(--ink-3); white-space: nowrap; }',
       '.bk-title { flex: 0 1 auto; min-width: 0; font-weight: 650; font-size: 15px; color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.bk-search { position: relative; margin-left: 18px; }',
       '.bk-search input { width: 210px; height: 30px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; }',
@@ -100,7 +99,8 @@
       '.am-panel[hidden] { display: none !important; }',
       '@media print { .bk-nav, .bk-toc, .bk-top, .am-toolbar { display: none !important; } body { padding-top: 0; } .am-panel[hidden] { display: block !important; } }',
       '@media (max-width: 1100px) { .bk-toc { display: none; } .am-doc-layout, .am-doc-layout--notoc { grid-template-columns: 200px minmax(0, 1fr) !important; } }',
-      '@media (max-width: 800px) { .bk-top { gap: 8px; padding: 0 12px; } .bk-title { flex: 1 1 0; } .bk-search { margin-left: auto; } .bk-search input { width: clamp(88px, 34vw, 150px); } .bk-mobile { display: block; } .bk-nav { display: none; } .bk-nav-mobile { display: block; } .am-doc-layout, .am-doc-layout--notoc { grid-template-columns: minmax(0, 1fr) !important; } .bk-context { flex-wrap: wrap; } .bk-context-section { white-space: normal; } }'
+      '@media (max-width: 700px) { .am-toolbar { gap: 4px; } .am-toolbar .am-btn, .am-toolbar .am-pick { padding: 5px 7px; } }',
+      '@media (max-width: 800px) { .bk-top { padding: 8px 12px; } .bk-title { flex: 1 1 0; } .bk-search { margin-left: auto; } .bk-search input { width: clamp(88px, 34vw, 150px); } .bk-mobile { display: block; } .bk-nav { display: none; } .bk-nav-mobile { display: block; } .am-doc-layout, .am-doc-layout--notoc { grid-template-columns: minmax(0, 1fr) !important; } .bk-context { display: none; } }'
     ].join('\n');
     document.head.appendChild(style);
 
@@ -111,6 +111,16 @@
       '<div class="bk-search"><input id="bk-q" type="search" placeholder="' + L.search + '" aria-label="' + L.search + '"><ul id="bk-results" class="bk-results" hidden></ul></div>' +
       '<details class="bk-mobile"><summary>' + L.menu + '</summary><div class="bk-mobile-list"><nav class="bk-nav bk-nav-mobile"></nav></div></details>';
     document.body.appendChild(top);
+
+    // am's toolbar is a fixed overlay; in the book it rides the top bar so the
+    // two never overlap, and the bar grows a second row when they do not fit.
+    var toolbar = document.querySelector('.am-toolbar');
+    if (toolbar) top.appendChild(toolbar);
+    function fitBar() {
+      document.documentElement.style.setProperty('--bk-bar', top.offsetHeight + 'px');
+    }
+    fitBar();
+    if (window.ResizeObserver) new ResizeObserver(fitBar).observe(top);
 
     var nav = document.createElement('nav');
     nav.className = 'bk-nav';
@@ -142,18 +152,16 @@
         g.units.map(link).join('') + '</details>';
       g.units.forEach(function (u) {
         var panel = panels[Number(u.index)];
-        var context = document.createElement('div');
-        context.className = 'bk-context';
+        var context = document.createElement('span');
+        context.className = 'am-panel-meta bk-context';
         var chapter = document.createElement('span');
         chapter.className = 'bk-context-chapter';
         chapter.textContent = chapterTitle(g.chapter);
-        var section = document.createElement('span');
-        section.className = 'bk-context-section';
-        section.innerHTML = esc(sectionNumber(u)) + draftTag(u);
         context.appendChild(chapter);
-        context.appendChild(section);
+        context.insertAdjacentHTML('beforeend', draftTag(u));
         var heading = panel.querySelector('.am-panel-head');
-        panel.insertBefore(context, heading || panel.firstChild);
+        // am appends its comment button to the head, so keep the meta before it.
+        if (heading) heading.insertBefore(context, heading.querySelector('.am-comment-btn')); else panel.appendChild(context);
       });
     });
     nav.innerHTML = navHtml;
