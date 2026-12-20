@@ -353,8 +353,8 @@ test('the checklist keeps seven sections with questions under each', () => {
   const headings = [...checklist.matchAll(/^## (.+)$/gm)].map((match) => match[1])
   assert.deepEqual(headings, CHECKLIST_SECTIONS, 'the checklist keeps its seven sections in order')
   for (const section of checklist.split(/^## /m).slice(1)) {
-    const lines = section.split('\n').filter((line) => line.startsWith('- [ ]'))
-    assert.ok(lines.length >= 3, `${section.split('\n')[0]} carries at least three questions`)
+    const lines = section.split(/\r?\n/).filter((line) => line.startsWith('- [ ]'))
+    assert.ok(lines.length >= 3, `${section.split(/\r?\n/)[0]} carries at least three questions`)
     for (const line of lines) assert.match(line, /\?$/, `every checklist line asks a question: ${line}`)
   }
 })
