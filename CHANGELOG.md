@@ -2,18 +2,30 @@
 
 Every npm release of `dsh-nerd-mode` gets an entry here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/), newest first.
 
-## [0.7.0] - 2026-11-24
+## [0.7.0] - 2026-12-21
 
 ### Added
 
 - One Book brief in `graph.md`: one term per concept, one symbol per quantity, each Chapter's outcome, and every concept's prerequisite row. Every Chapter receives it verbatim, so parallel Chapters share one vocabulary.
 - A quick path. The opening question's path item chooses one complete answer or a Course. The first loads `study` alone, writes in chat, saves only at a path the learner names, and dispatches one lecture agent.
+- `skills/study/references/paragraph-types.md`: six teaching paragraph types, each with one model paragraph on next-token prediction. The lecture role reads it before the first teaching paragraph, so a paragraph states the reason, the instance, the refutation, or the bound its neighbours need.
+- A seventh checklist section, Depth. It gives each teaching paragraph a type and fails a paragraph that states a fact where the concept needed an argument. It judges a concept lecture and a Chapter batch, and skips a task answer.
+- An optional `humanizer` pass in the lecture role, restricted to its staging, closer, rhythm, and word-choice patterns.
 
 ### Changed
 
-- Lecture preparation moved to `study`. The lecture contract, the dispatch header, and the lecture, figure, and proofread roles live under `skills/study/references/`. `study-plus` reads them from the loaded skill and keeps research, the graph, and the consistency review.
+- The paragraph limit rises from sixty prose words to ninety. Three published texts put 29% to 45% of their paragraphs above sixty words, while all three stay under the four-sentence cap.
+- The deletion rule keeps one exception: a sentence that supplies a link the reader cannot infer is content, not decoration.
+- The evidence lecture `docs/examples/lecture-12-next-token-rewrite.md` follows the catalog. It now names a wrong answer, states where each claim stops, and hands off to the next step.
+- The checklist keeps seven sections. The first six judge a page, and Depth judges one paragraph.
+- The bundled `answer-me-with-html` CLI moves from 0.5.5 to 0.6.4, and the Book page follows its new toolbar and panel markup.
+- Lecture preparation moved to `study`. The lecture contract, the dispatch header, and the lecture, figure, and proofread roles live in `study`'s `SKILL.md`; `study-plus` reads them from the loaded skill and keeps research, the graph, and the consistency review.
 - The `study-draft` role is now `study-lecture`, named for the artifact it writes.
 - A lecture file carries the concept number and a teaching date when taught, and no date while it is prepared. The Book labels an untaught lecture from the missing date.
+
+### Fixed
+
+- The browser client registers under the package name `dsh-nerd-mode`, so the host loads it again.
 
 ### Removed
 
