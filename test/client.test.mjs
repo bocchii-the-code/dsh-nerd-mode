@@ -112,6 +112,10 @@ const React = {
   },
 }
 
+test('registers under the package name', () => {
+  assert.equal(captured.id, 'dsh-nerd-mode')
+})
+
 const client = captured.factory((id) => {
   if (id === 'react') return React
   if (id === '@deepseek-ai/dsh-client-ui-primitives') return { Toast: FakeToast }

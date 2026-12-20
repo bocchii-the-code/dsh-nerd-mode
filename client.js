@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-nerd-mode/client',
+  id: 'dsh-nerd-mode',
   factory(require) {
     const React = require('react');
     const { Toast } = require('@deepseek-ai/dsh-client-ui-primitives');
